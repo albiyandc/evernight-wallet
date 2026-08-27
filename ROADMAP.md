@@ -1,0 +1,93 @@
+# Evernight Wallet Roadmap
+
+Terakhir diperbarui: 27 Agustus 2026  
+Baseline commit: `710733dbe4729a437d573cdfb8429c50e617ded1`  
+Lisensi: GPL-3.0
+
+## Status Saat Ini
+
+- Tahap selesai: `0.2.0-alpha` — fork hardening, identitas aplikasi, dan APK
+  debug fork telah diverifikasi.
+- Tahap berikutnya: `0.3.0-beta` — perbaikan bug privasi saldo.
+- Pemeriksaan statis, konfigurasi Gradle, `assembleDebug`, dan seluruh task
+  `testDebugUnitTest` telah lulus menggunakan JBR 21 dan Android SDK API 34.
+
+## Milestone
+
+| Status | Versi | Fokus | Hasil | Orkestrator | Eksekutor | Pemeriksaan akhir |
+|---|---|---|---|---|---|---|
+| ✅ Selesai | `0.1.0-dev` | Baseline stabil | APK debug untuk pengujian | Luna | Luna | Pemeriksaan ringan |
+| ✅ Selesai | `0.2.0-alpha` | Fork hardening dan identitas aplikasi | APK fork yang aman dipasang | Sol Medium | Luna | Sol Medium |
+| ⬜ Belum dimulai | `0.3.0-beta` | Memperbaiki bug: saldo masih terlihat pada dashboard awal setelah fitur sembunyikan saldo ditekan | APK beta untuk penggunaan terbatas | Sol Medium | Luna | Sol Medium |
+| ⬜ Belum dimulai | `0.4.0-beta` | Fondasi pemisahan Uang Tersedia dan Tabungan/Dana Terkunci | Model data/domain yang kompatibel dengan data lama | Sol Medium | Luna | Sol Medium |
+| ⬜ Belum dimulai | `0.5.0-beta` | Tampilan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset | Pemisahan aset dapat digunakan dan diuji | Sol Medium | Luna | Sol Medium |
+| ⬜ Belum dimulai | `0.6.0-beta` | Budget mingguan | Limit mingguan dan progres pengeluaran | Sol Medium | Luna | Sol Medium |
+| ⬜ Belum dimulai | `1.0.0` | Stabilisasi dan kesiapan penggunaan | APK release pribadi | Sol Medium | Luna | Sol Medium, pemeriksaan final |
+
+## Hasil Baseline `0.1.0-dev`
+
+- Gradle Wrapper 8.8 dapat dijalankan dengan Android Studio JBR/OpenJDK 21.
+- Android SDK API 34 dan Build Tools 34.0.0 tersedia.
+- Konfigurasi proyek berhasil dibaca.
+- `assembleDebug` berhasil.
+- APK debug tersedia di `app/build/outputs/apk/debug/app-debug.apk`.
+- Tidak ada source, dependency, database, signing, atau workflow yang diubah.
+
+Catatan lokal: path repository saat ini mengandung spasi. Proses build berhasil menggunakan pemetaan drive sementara ke path tanpa spasi karena Room/KSP menolak schema path yang mengandung spasi. Pemetaan tersebut sudah dilepas setelah build. Solusi permanen harus disetujui terlebih dahulu; pilihan paling aman adalah menggunakan lokasi clone tanpa spasi.
+
+## Kriteria Utama Setiap Tahap
+
+### `0.2.0-alpha` — Fork hardening
+
+- Identitas Evernight Wallet menggunakan `com.albiyandc.evernightwallet`; build
+  debug menggunakan suffix `.debug` agar dapat dipasang berdampingan.
+- Integrasi Firebase Crashlytics dan Firestore polling milik upstream telah
+  dilepas. Konfigurasi Google Services tidak lagi dilacak dan sekarang diabaikan.
+- Signing release wajib memakai credential eksternal dan gagal tertutup bila
+  credential tidak tersedia. Keystore debug publik hanya dipakai untuk build debug.
+- Workflow rilis/otomatis upstream dan Dependabot telah dipindahkan ke lokasi
+  nonaktif; workflow build/test yang aman tetap tersedia tetapi tidak dijalankan.
+- Namespace, package Kotlin, database, migration, serta format backup/import
+  tidak diubah untuk menjaga kompatibilitas data lama.
+- `projects`, `assembleDebug`, dan suite penuh `testDebugUnitTest` lulus.
+- APK terverifikasi sebagai `com.albiyandc.evernightwallet.debug`, version code
+  `206`, version name `0.2.0-alpha`, dan label `Evernight Wallet Debug`.
+- Ikon visual lama masih dipertahankan pada alpha ini dan akan ditinjau pada
+  tahap identitas visual terpisah agar perubahan aset tidak dilakukan tergesa-gesa.
+
+### `0.3.0-beta` — Perbaikan bug privasi saldo
+
+- Bug dapat direproduksi sebelum perbaikan.
+- Saat saldo disembunyikan, nilainya tidak tampil pada dashboard awal maupun saat state layar dipulihkan.
+- Tidak ada regresi pada tampilan akun, transaksi, atau navigasi.
+
+### `0.4.0-beta` dan `0.5.0-beta` — Pemisahan aset
+
+- Menampilkan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset dengan definisi yang konsisten.
+- Kompatibilitas database lama dipertahankan melalui migration yang aman.
+- Backup dan restore JSON lama tetap didukung.
+- Tidak menggunakan `fallbackToDestructiveMigration`.
+- Perubahan data diuji dengan skenario upgrade dan round-trip backup/restore.
+
+### `0.6.0-beta` — Budget mingguan
+
+- Baru dimulai setelah pemisahan aset stabil.
+- Limit mingguan dan progres pengeluaran memiliki aturan periode yang jelas.
+- Tidak merusak budget lama, transaksi, database, atau backup.
+
+### `1.0.0` — Stabil
+
+- Build, pengujian, lint, dan pemeriksaan release yang disepakati lulus.
+- Migration database dan kompatibilitas backup telah diverifikasi.
+- Signing release memakai key pribadi di luar repository.
+- Workflow release lama tetap nonaktif kecuali telah diaudit dan diganti dengan konfigurasi milik fork.
+
+## Aturan Tetap
+
+- Pertahankan lisensi GPL-3.0 dan atribusi yang diwajibkan.
+- Jangan memasukkan data keuangan pribadi, credential, secret, atau signing key ke repository.
+- Jangan memperbarui dependency tanpa tahap dan persetujuan khusus.
+- Jangan mengaktifkan GitHub Actions atau workflow release secara tidak sengaja.
+- Jangan mengubah database secara destruktif.
+- Setiap milestone dimulai dari working tree bersih dan perubahan ditinjau sebelum commit atau push.
+- Luna digunakan untuk implementasi rutin; Sol Medium digunakan untuk keputusan arsitektur, perubahan berisiko, dan pemeriksaan akhir.

@@ -1,37 +1,22 @@
->[!IMPORTANT]
->**🚨 Notice: Project No Longer Maintained 🚨**
->
->As of **Nov 5th, 2024**, this project is no longer maintained by the original developers. No further updates, bug fixes, or support will be provided.
->
->- **Pull Requests and Issues**: We will not be reviewing or merging pull requests, nor responding to issues or discussions.
->
->- **Forking and Future Development**: In accordance with the [GPL-3.0 License](LICENSE), you are encouraged to **fork this repository** to continue development independently. You are free to modify, distribute, and release your own versions under the same license.
->
->- **Disclaimer of Liability**:
->  - **"As-Is" Basis**: This software is provided on an "as-is" basis without any warranties or conditions of any kind, either express or implied.
->  - **No Liability**: The original maintainers shall not be liable for any claims, damages, or other liabilities arising from the use, modification, or distribution of this software.
->  - **User Responsibility**: Users and developers who choose to use or fork this project assume all risks and responsibilities associated with its use and further development.
->
->For more information, please refer to the [LICENSE](LICENSE) file.
-
-[![Latest Release](https://img.shields.io/github/v/release/Ivy-Apps/ivy-wallet)](https://github.com/Ivy-Apps/ivy-wallet/releases)
-[![APK](https://github.com/Ivy-Apps/ivy-wallet/actions/workflows/apk.yml/badge.svg)](https://github.com/Ivy-Apps/ivy-wallet/actions/workflows/apk.yml)
-[![Telegram Group](https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/+ETavgioAvWg4NThk)
+> [!IMPORTANT]
+> Evernight Wallet is an independently maintained fork of the archived Ivy
+> Wallet project. It is a modified work, is not affiliated with the original
+> maintainers, and remains licensed under GPL-3.0. The software is provided
+> without warranty; see [LICENSE](LICENSE) for the complete terms.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub Repo stars](https://img.shields.io/github/stars/Ivy-Apps/ivy-wallet?style=social)](https://github.com/Ivy-Apps/ivy-wallet/stargazers)
-[![Fork Ivy Wallet](https://img.shields.io/github/forks/Ivy-Apps/ivy-wallet?logo=github&style=social)](https://github.com/Ivy-Apps/ivy-wallet/fork)
+[![GitHub Repo stars](https://img.shields.io/github/stars/albiyandc/evernight-wallet?style=social)](https://github.com/albiyandc/evernight-wallet/stargazers)
 
-# [Ivy Wallet: money manager](https://play.google.com/store/apps/details?id=com.ivy.wallet)
+# [Evernight Wallet: money manager](https://github.com/albiyandc/evernight-wallet)
 
 |                                                                                                            |                                                                                                            |                                                                                                            |                                                                                                            |
 |:----------------------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------------------------:|
 | ![1](https://user-images.githubusercontent.com/5564499/189540998-4d6cdcd3-ab4d-40f7-85d4-c82fe8a017d1.png) | ![2](https://user-images.githubusercontent.com/5564499/189541011-1ebbd8b6-50fe-432a-91e2-59206efe99ce.png) | ![3](https://user-images.githubusercontent.com/5564499/189541023-35e7f163-d639-4466-9a91-c56890d5a28e.png) | ![4](https://user-images.githubusercontent.com/5564499/189541027-d352314c-fd5c-43eb-82ad-4aba14c7b0fa.png) |
 | ![5](https://user-images.githubusercontent.com/5564499/189541030-1a0d7948-33af-420b-b126-936d0211c93f.png) | ![6](https://user-images.githubusercontent.com/5564499/189541035-621c4511-5ec7-4d3f-b08e-925d8da95472.png) | ![7](https://user-images.githubusercontent.com/5564499/189541127-7adf5bfa-0652-461c-80f1-076b7179eb6c.png) | ![8](https://user-images.githubusercontent.com/5564499/189541040-7cab633e-be4c-40b2-a2c6-890a15edf805.png) |
 
-Ivy Wallet is a free and open source **money management android app**. It's written using **100% Kotlin and Jetpack Compose**. It's designed to help you keep track of your personal finances with ease.
+Evernight Wallet is a free and open source **money management Android app**. It is written using **100% Kotlin and Jetpack Compose** and is designed to help you keep track of your personal finances with ease.
 
-Think of Ivy Wallet as a manual expense tracker that tries to replace the good old spreadsheet for managing your finances.
+Think of Evernight Wallet as a manual expense tracker that tries to replace the good old spreadsheet for managing your finances.
 
 **Do you know? Ask yourself.**
 
@@ -43,14 +28,23 @@ Think of Ivy Wallet as a manual expense tracker that tries to replace the good o
 
 A money management app can help you answer these questions.
 
-Ivy Wallet may lack some of the features you're looking for, but it truly shines in its user interface and experience, as well as its simplicity and customization options. This was recognized in the ["Top/Best Android App in 2021/2022 charts"](https://youtube.com/playlist?list=PLguJN0waG1-eSzKMuFMIULrR3MlqJ3cAE) by the YouTube tech community.
-
-<a href='https://play.google.com/store/apps/details?id=com.ivy.wallet&utm_source=github&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="323" height="125"/></a>
-
-> Join our **[private Telegram Community](https://t.me/+ETavgioAvWg4NThk)**.
+Evernight Wallet focuses on a simple, local-first experience while the fork is being hardened for independent maintenance.
 
 > To support our free open source project, please give it a star. ⭐
-> This means a lot to us. Thank you so much! [![GitHub Repo stars](https://img.shields.io/github/stars/Ivy-Apps/ivy-wallet?style=social)](https://github.com/Ivy-Apps/ivy-wallet/stargazers)
+> This means a lot to us. Thank you so much! [![GitHub Repo stars](https://img.shields.io/github/stars/albiyandc/evernight-wallet?style=social)](https://github.com/albiyandc/evernight-wallet/stargazers)
+
+## Fork attribution
+
+Evernight Wallet is an independent fork of the archived [Ivy Wallet](https://github.com/Ivy-Apps/ivy-wallet) project. It retains the original GPL-3.0 license and attribution while adding fork-specific hardening and features.
+
+## Moving data from Ivy Wallet
+
+Evernight Wallet uses a different Android application ID so it can be installed
+beside Ivy Wallet. Android therefore treats it as a separate application and
+does not transfer Ivy's local database or preferences automatically. To move
+existing data, export a backup from Ivy Wallet and import that backup manually
+in Evernight Wallet. Keep the backup private because it can contain complete
+personal financial records.
 
 ## Project Requirements
 
@@ -65,9 +59,7 @@ Instructions in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ### Need help?
 
-Join our Telegram community and drop a message in the "Development" topic.
-
-[![Telegram Group](https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/+ETavgioAvWg4NThk)
+Please use the [Evernight Wallet issue tracker](https://github.com/albiyandc/evernight-wallet/issues).
 
 ## Learning Materials
 
@@ -105,29 +97,28 @@ Make sure to check out our short **[Developer Guidelines 🏗️](docs/Guideline
 - [Gradle KTS](https://docs.gradle.org/current/userguide/kotlin_dsl.html) (Kotlin DSL)
 - [Gradle convention plugins](https://docs.gradle.org/current/samples/sample_convention_plugins.html) (build logic)
 - [Gradle version catalogs](https://developer.android.com/build/migrate-to-catalogs) (dependencies versions)
-- [GitHub Actions](https://github.com/Ivy-Apps/ivy-wallet/actions) (CI/CD)
-- [Fastlane](https://fastlane.tools/) (uploads the app to the Google Play Store)
+- [GitHub Actions](https://github.com/albiyandc/evernight-wallet/actions) (build and test automation; release workflows are disabled)
+- [Fastlane](https://fastlane.tools/) (release metadata retained for later fork review)
 
 ### Other
-- [Firebase Crashlytics](https://firebase.google.com/products/crashlytics) (stability monitoring)
-- [Timber](https://github.com/JakeWharton/timber) (logging)
+- [Timber](https://github.com/JakeWharton/timber) (local logging)
 - [Detekt](https://github.com/detekt/detekt) (linter)
 - [Ktlint](https://github.com/pinterest/ktlint) (linter)
 - [Slack's compose-lints](https://slackhq.github.io/compose-lints/) (linter)
 
 ## Contribute
 
-**Want to contribute?** See **[CONTRIBUTING.md](/CONTRIBUTING.md)** [![Fork Ivy Wallet](https://img.shields.io/github/forks/Ivy-Apps/ivy-wallet?logo=github&style=social)](https://github.com/Ivy-Apps/ivy-wallet/fork)
+**Want to contribute?** See **[CONTRIBUTING.md](/CONTRIBUTING.md)** and the [Evernight Wallet repository](https://github.com/albiyandc/evernight-wallet).
 
 ### Contributors Wall:
 
-<a href="https://github.com/ILIYANGERMANOV/ivy-wallet/graphs/contributors">
-  <img alt="contributors graph" src="https://contrib.rocks/image?repo=Ivy-Apps/ivy-wallet" />
+<a href="https://github.com/albiyandc/evernight-wallet/graphs/contributors">
+  <img alt="contributors graph" src="https://contrib.rocks/image?repo=albiyandc/evernight-wallet" />
 </a>
 <br>
 <br>
 
-_Note: It may take up to 24 hours for the [contrib.rocks](https://contrib.rocks/preview?repo=Ivy-Apps%2Fivy-wallet) plugin to update._ 
+_Note: It may take up to 24 hours for the [contrib.rocks](https://contrib.rocks/preview?repo=albiyandc%2Fevernight-wallet) plugin to update._
 
 **P.S.** You'll also be recognized in a special "Contributors" section. We salute you! 👏
 

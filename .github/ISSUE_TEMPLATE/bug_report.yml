@@ -8,7 +8,7 @@ body:
     attributes:
       label: Please confirm the following
       options:
-        - label: I checked [the current issues](https://github.com/Ivy-Apps/ivy-wallet/issues) for duplicate problems
+        - label: I checked [the current issues](https://github.com/albiyandc/evernight-wallet/issues) for duplicate problems
           required: true
   - type: textarea
     id: bug-description
@@ -50,8 +50,8 @@ body:
     id: app_version
     attributes:
       label: App version
-      description: Specify the exact version of the Ivy Wallet app. You can see it on the top right of the Settings screen.
-      placeholder: v2024.06.07 (181) from Google Play
+      description: Specify the exact version of the Evernight Wallet app. You can see it on the top right of the Settings screen.
+      placeholder: v0.2.0-alpha (206) from a debug APK
     validations:
       required: true
   - type: input
