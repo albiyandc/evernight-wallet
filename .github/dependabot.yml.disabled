@@ -1,3 +1,4 @@
+# DISABLED: dependency updates are paused for the Evernight 0.2.0-alpha hardening milestone.
 # Configuration options:
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#about-the-dependabotyml-file
 

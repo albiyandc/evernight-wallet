@@ -1,3 +1,4 @@
+# DISABLED: preserved for audit history; this workflow contacts the old maintainer Telegram service.
 name: APK
 
 on:

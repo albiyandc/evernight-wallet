@@ -1,3 +1,4 @@
+# DISABLED: preserved for audit history; dependency upgrades require explicit approval.
 name: 'Gradle Wrapper Upgrade'
 
 on:

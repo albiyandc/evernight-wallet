@@ -1,3 +1,4 @@
+# DISABLED: preserved for audit history; this workflow uses the old maintainer bot token.
 name: Issue Created Action
 
 on:

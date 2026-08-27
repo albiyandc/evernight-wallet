@@ -1,3 +1,4 @@
+# DISABLED: preserved for audit history; this workflow mutates issues and pull requests.
 name: 'Close Stale Issues and PRs'
 
 on:

@@ -1,3 +1,4 @@
+# DISABLED: preserved for audit history; do not move back without a separate release review.
 name: Internal Release
 
 on:
