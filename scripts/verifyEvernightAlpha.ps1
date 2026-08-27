@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param()
+param(
+    [string] $ExpectedVersion = "0.2.0-alpha"
+)
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -29,7 +31,8 @@ function Assert-NotContains([string] $relativePath, [string] $pattern, [string] 
 }
 
 Assert-Contains "app/build.gradle.kts" 'applicationId\s*=\s*"com\.albiyandc\.evernightwallet"' "The app must use the Evernight applicationId."
-Assert-Contains "gradle/libs.versions.toml" 'version-name\s*=\s*"0\.2\.0-alpha"' "The version must be 0.2.0-alpha."
+$versionPattern = 'version-name\s*=\s*"' + [regex]::Escape($ExpectedVersion) + '"'
+Assert-Contains "gradle/libs.versions.toml" $versionPattern "The version must be $ExpectedVersion."
 Assert-Contains "settings.gradle.kts" 'rootProject\.name\s*=\s*"EvernightWallet"' "The Gradle project must use the Evernight name."
 Assert-Contains "app/build.gradle.kts" 'resValue\("string",\s*"app_name",\s*"Evernight Wallet"\)' "Release label must be Evernight Wallet."
 Assert-Contains "app/build.gradle.kts" 'resValue\("string",\s*"app_name",\s*"Evernight Wallet Debug"\)' "Debug label must be Evernight Wallet Debug."
@@ -82,9 +85,9 @@ Assert-Contains "feature/onboarding/src/main/java/com/ivy/onboarding/steps/Onboa
 Assert-Contains "temp/legacy-code/src/main/java/com/ivy/legacy/notification/TransactionReminderWorker.kt" 'setContentTitle\("Evernight Wallet"\)' "Notifications must show the Evernight name."
 
 if ($failures.Count -gt 0) {
-    Write-Output "Evernight 0.2.0-alpha verification: FAIL"
+    Write-Output "Evernight $ExpectedVersion verification: FAIL"
     $failures | ForEach-Object { Write-Output "- $_" }
     exit 1
 }
 
-Write-Output "Evernight 0.2.0-alpha verification: PASS"
+Write-Output "Evernight $ExpectedVersion verification: PASS"

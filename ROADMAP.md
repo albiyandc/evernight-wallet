@@ -8,7 +8,8 @@ Lisensi: GPL-3.0
 
 - Tahap selesai: `0.2.0-alpha` — fork hardening, identitas aplikasi, dan APK
   debug fork telah diverifikasi.
-- Tahap berikutnya: `0.3.0-beta` — perbaikan bug privasi saldo.
+- Tahap aktif: `0.3.0-beta` — implementasi dan tes otomatis selesai; menunggu
+  tes manual sebelum dinyatakan selesai.
 - Pemeriksaan statis, konfigurasi Gradle, `assembleDebug`, dan seluruh task
   `testDebugUnitTest` telah lulus menggunakan JBR 21 dan Android SDK API 34.
 
@@ -18,7 +19,7 @@ Lisensi: GPL-3.0
 |---|---|---|---|---|---|---|
 | ✅ Selesai | `0.1.0-dev` | Baseline stabil | APK debug untuk pengujian | Luna | Luna | Pemeriksaan ringan |
 | ✅ Selesai | `0.2.0-alpha` | Fork hardening dan identitas aplikasi | APK fork yang aman dipasang | Sol Medium | Luna | Sol Medium |
-| ⬜ Belum dimulai | `0.3.0-beta` | Memperbaiki bug: saldo masih terlihat pada dashboard awal setelah fitur sembunyikan saldo ditekan | APK beta untuk penggunaan terbatas | Sol Medium | Luna | Sol Medium |
+| 🟡 Berjalan | `0.3.0-beta` | Memperbaiki bug: saldo masih terlihat pada dashboard awal setelah fitur sembunyikan saldo ditekan | APK beta untuk penggunaan terbatas | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `0.4.0-beta` | Fondasi pemisahan Uang Tersedia dan Tabungan/Dana Terkunci | Model data/domain yang kompatibel dengan data lama | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `0.5.0-beta` | Tampilan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset | Pemisahan aset dapat digunakan dan diuji | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `0.6.0-beta` | Budget mingguan | Limit mingguan dan progres pengeluaran | Sol Medium | Luna | Sol Medium |
@@ -57,9 +58,20 @@ Catatan lokal: path repository saat ini mengandung spasi. Proses build berhasil 
 
 ### `0.3.0-beta` — Perbaikan bug privasi saldo
 
-- Bug dapat direproduksi sebelum perbaikan.
+- Bug dapat direproduksi sebelum perbaikan melalui state awal dashboard yang
+  selalu dimulai `false` dan melalui state `HomeViewModel` yang tidak mengamati
+  perubahan Settings.
 - Saat saldo disembunyikan, nilainya tidak tampil pada dashboard awal maupun saat state layar dipulihkan.
+- `SharedPrefs.HIDE_CURRENT_BALANCE` tetap dipakai sebagai key yang sama;
+  observer baru memakai listener `SharedPreferences` tanpa mengubah backup JSON.
+- Reveal sementara lima detik tetap bersifat lokal dan tidak menimpa pilihan
+  pengguna; perubahan preference terbaru langsung mengakhiri reveal lama.
+- Pembacaan sinkron awal dan observer menjadi satu-satunya sumber state privasi,
+  sehingga reload dashboard tidak dapat menimpa preference yang lebih baru.
 - Tidak ada regresi pada tampilan akun, transaksi, atau navigasi.
+- Targeted RED/GREEN evidence tersedia di
+  `docs/testing/evernight-0.3.0-beta.tdd.md`; unit test penuh, `assembleDebug`,
+  pemeriksaan APK, dan review Luna telah lulus.
 
 ### `0.4.0-beta` dan `0.5.0-beta` — Pemisahan aset
 
