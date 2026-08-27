@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
+import com.ivy.base.legacy.SharedPrefs
 import com.ivy.base.legacy.Theme
 import com.ivy.base.legacy.Transaction
 import com.ivy.base.legacy.TransactionHistoryItem
@@ -47,7 +48,6 @@ import com.ivy.wallet.domain.action.settings.SettingsAct
 import com.ivy.wallet.domain.action.transaction.HistoryWithDateDivsAct
 import com.ivy.wallet.domain.action.viewmodel.home.HasTrnsAct
 import com.ivy.wallet.domain.action.viewmodel.home.OverdueAct
-import com.ivy.wallet.domain.action.viewmodel.home.ShouldHideBalanceAct
 import com.ivy.wallet.domain.action.viewmodel.home.UpcomingAct
 import com.ivy.wallet.domain.action.viewmodel.home.UpdateAccCacheAct
 import com.ivy.wallet.domain.action.viewmodel.home.UpdateCategoriesCacheAct
@@ -61,6 +61,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -69,6 +70,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val ivyContext: IvyWalletCtx,
+    private val sharedPrefs: SharedPrefs,
     private val nav: Navigation,
     private val plannedPaymentsLogic: PlannedPaymentsLogic,
     private val customerJourneyLogic: CustomerJourneyCardsProvider,
@@ -83,7 +85,6 @@ class HomeViewModel @Inject constructor(
     private val overdueAct: OverdueAct,
     private val hasTrnsAct: HasTrnsAct,
     private val startDayOfMonthAct: StartDayOfMonthAct,
-    private val shouldHideBalanceAct: ShouldHideBalanceAct,
     private val shouldHideIncomeAct: ShouldHideIncomeAct,
     private val updateSettingsAct: UpdateSettingsAct,
     private val updateAccCacheAct: UpdateAccCacheAct,
@@ -129,9 +130,22 @@ class HomeViewModel @Inject constructor(
     )
     private var customerJourneyCards by
     mutableStateOf<ImmutableList<CustomerJourneyCardModel>>(persistentListOf())
-    private var hideBalance by mutableStateOf(false)
+    private var balanceVisibility by mutableStateOf(
+        BalanceVisibilityState(
+            persistedHidden = sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)
+        )
+    )
     private var hideIncome by mutableStateOf(false)
     private var expanded by mutableStateOf(true)
+
+    init {
+        viewModelScope.launch {
+            sharedPrefs.observeBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)
+                .collectLatest { hidden ->
+                    balanceVisibility = balanceVisibility.onPreferenceChanged(hidden)
+                }
+        }
+    }
 
     @Composable
     override fun uiState(): HomeState {
@@ -220,7 +234,7 @@ class HomeViewModel @Inject constructor(
 
     @Composable
     private fun getHideBalance(): Boolean {
-        return hideBalance
+        return balanceVisibility.isHidden
     }
 
     @Composable
@@ -270,13 +284,11 @@ class HomeViewModel @Inject constructor(
         timePeriod: TimePeriod = ivyContext.selectedPeriod
     ) = suspend {
         val settings = settingsAct(Unit)
-        val hideBalance = shouldHideBalanceAct(Unit)
         val hideIncome = shouldHideIncomeAct(Unit)
 
         currentTheme = settings.theme
         name = settings.name
         period = timePeriod
-        this.hideBalance = hideBalance
         this.hideIncome = hideIncome
 
         // This method is used to restore the theme when user imports locally backed up data
@@ -427,12 +439,12 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun onHiddenBalanceClick() {
-        hideBalance = false
+        balanceVisibility = balanceVisibility.revealTemporarily()
 
         // Showing Balance fow 5s
         delay(5000)
 
-        hideBalance = true
+        balanceVisibility = balanceVisibility.onRevealExpired()
     }
 
     private suspend fun onHiddenIncomeClick() {

@@ -1,7 +1,12 @@
 package com.ivy.base.legacy
 
 import android.content.Context
+import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
 @Deprecated("Use IvyWalletDataStore instead.")
@@ -96,6 +101,28 @@ class SharedPrefs @Inject constructor(
     fun getBoolean(key: String, defValue: Boolean): Boolean {
         return preferences.getBoolean(key, defValue)
     }
+
+    /**
+     * Emits the current boolean value and every subsequent update to [key].
+     *
+     * The listener is attached to the underlying SharedPreferences instance,
+     * so observers in different view models still receive Settings changes
+     * even when Hilt creates separate SharedPrefs wrappers.
+     */
+    fun observeBoolean(key: String, defValue: Boolean): Flow<Boolean> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, changedKey ->
+            if (changedKey == key) {
+                trySend(prefs.getBoolean(key, defValue))
+            }
+        }
+
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(preferences.getBoolean(key, defValue))
+
+        awaitClose {
+            preferences.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }.distinctUntilChanged()
 
     fun getString(key: String): String {
         return preferences.getString(key, null)
