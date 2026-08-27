@@ -6,6 +6,12 @@ import javax.inject.Inject
 
 class AttributionsProvider @Inject constructor() {
     private val attributionItems = persistentListOf(
+        AttributionItem.Divider(sectionName = "Fork provenance"),
+        AttributionItem.Attribution(
+            name = "Based on Ivy Wallet (GPL-3.0)",
+            link = "https://github.com/Ivy-Apps/ivy-wallet"
+        ),
+
         AttributionItem.Divider(sectionName = "Icons"),
         AttributionItem.Attribution(name = "iconsax", link = "https://iconsax.io"),
         AttributionItem.Attribution(
@@ -86,7 +92,7 @@ class AttributionsProvider @Inject constructor() {
         ),
         AttributionItem.Attribution(
             name = "Github Actions",
-            link = "https://github.com/Ivy-Apps/ivy-wallet/actions"
+            link = "https://github.com/albiyandc/evernight-wallet/actions"
         ),
         AttributionItem.Attribution(
             name = "Timber",

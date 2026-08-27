@@ -2,26 +2,28 @@ package com.ivy.legacy
 
 object Constants {
     const val URL_TC =
-        "https://github.com/ILIYANGERMANOV/privacy-policies/blob/master/ivy-wallet-tc.md"
+        "https://github.com/albiyandc/evernight-wallet/blob/main/TERMS.md"
     const val URL_PRIVACY_POLICY =
-        "https://github.com/ILIYANGERMANOV/privacy-policies/blob/master/ivy-wallet-privacy-policy.md"
+        "https://github.com/albiyandc/evernight-wallet/blob/main/PRIVACY.md"
 
-    const val URL_IVY_WALLET_REPO = "https://github.com/Ivy-Apps/ivy-wallet"
+    const val URL_EVERNIGHT_WALLET_REPO = "https://github.com/albiyandc/evernight-wallet"
 
-    const val URL_GITHUB_NEW_ISSUE = "https://github.com/Ivy-Apps/ivy-wallet/issues/new/choose"
+    // Legacy constant names are retained for source compatibility with the Ivy codebase.
+    const val URL_IVY_WALLET_REPO = URL_EVERNIGHT_WALLET_REPO
 
-    const val URL_HELP_CENTER = "https://t.me/+ETavgioAvWg4NThk"
+    const val URL_GITHUB_NEW_ISSUE = "https://github.com/albiyandc/evernight-wallet/issues/new/choose"
 
-    const val URL_IVY_TELEGRAM_INVITE = "https://t.me/+ETavgioAvWg4NThk"
+    const val URL_HELP_CENTER = URL_GITHUB_NEW_ISSUE
 
-    const val URL_IVY_WALLET_GOOGLE_PLAY =
-        "https://play.google.com/store/apps/details?id=com.ivy.wallet"
+    const val URL_IVY_TELEGRAM_INVITE = URL_GITHUB_NEW_ISSUE
+
+    const val URL_IVY_WALLET_GOOGLE_PLAY = URL_EVERNIGHT_WALLET_REPO
 
     const val CATEGORY_UNSPECIFIED_NAME = "Unspecified"
 
     const val URL_IVY_CONTRIBUTORS =
-        "https://github.com/Ivy-Apps/ivy-wallet#contributors-wall"
+        "https://github.com/albiyandc/evernight-wallet#contributors-wall"
 
     const val URL_GITHUB_SPONSORS =
-        "https://github.com/sponsors/Ivy-Apps"
+        "https://github.com/albiyandc/evernight-wallet/discussions"
 }

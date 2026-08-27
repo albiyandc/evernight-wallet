@@ -1,6 +1,6 @@
 package com.ivy.legacy.utils
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import timber.log.Timber
 
 fun sendToCrashlytics(
     msg: String
@@ -14,11 +14,11 @@ fun Exception.sendToCrashlytics(
     clarification?.let {
         logToCrashlytics("Log: $it")
     }
-    FirebaseCrashlytics.getInstance().recordException(this)
+    Timber.e(this, "Evernight Wallet local error: ${clarification ?: message.orEmpty()}")
 }
 
 fun logToCrashlytics(msg: String) {
-    FirebaseCrashlytics.getInstance().log(msg)
+    Timber.d("Evernight Wallet local log: $msg")
 }
 
 class DeveloperException(msg: String) : Exception(msg)

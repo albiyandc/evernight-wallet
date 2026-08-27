@@ -6,8 +6,6 @@ plugins {
     id("dagger.hilt.android.plugin")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
     id("io.gitlab.arturbosch.detekt")
 }
 
@@ -16,7 +14,7 @@ android {
     compileSdk = libs.versions.compile.sdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.ivy.wallet"
+        applicationId = "com.albiyandc.evernightwallet"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.compile.sdk.get().toInt()
         versionName = libs.versions.version.name.get()
@@ -28,6 +26,7 @@ android {
     }
 
     signingConfigs {
+        // The debug key is retained only for local debug/demo builds.
         getByName("debug") {
             storeFile = file("../debug.jks")
             storePassword = "IVY7834!DEbug"
@@ -36,10 +35,12 @@ android {
         }
 
         create("release") {
-            storeFile = file("../sign.jks")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            storeFile = providers.environmentVariable("SIGNING_KEYSTORE_PATH")
+                .orNull
+                ?.let(::file)
+            storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").orNull
+            keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull
         }
     }
 
@@ -57,7 +58,7 @@ android {
 
             signingConfig = signingConfigs.getByName("release")
 
-            resValue("string", "app_name", "Ivy Wallet")
+            resValue("string", "app_name", "Evernight Wallet")
         }
 
         debug {
@@ -70,7 +71,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
 
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Ivy Wallet Debug")
+            resValue("string", "app_name", "Evernight Wallet Debug")
         }
 
         create("demo") {
@@ -89,7 +90,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
 
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Ivy Wallet")
+            resValue("string", "app_name", "Evernight Wallet")
         }
     }
 
@@ -121,6 +122,38 @@ android {
     }
 }
 
+// Keep release signing fail-closed without preventing configuration/debug tasks from running.
+gradle.taskGraph.whenReady {
+    val releaseTaskRequested = allTasks.any { task ->
+        task.path.startsWith(":app:") &&
+            (task.name.startsWith("assembleRelease") ||
+                task.name.startsWith("bundleRelease") ||
+                task.name.startsWith("packageRelease"))
+    }
+    if (releaseTaskRequested) {
+        val keystorePath = providers.environmentVariable("SIGNING_KEYSTORE_PATH").orNull
+        check(!keystorePath.isNullOrBlank()) {
+            "Release signing requires SIGNING_KEYSTORE_PATH outside the repository."
+        }
+        val keystoreFile = file(keystorePath).canonicalFile
+        check(!keystoreFile.toPath().startsWith(project.rootDir.canonicalFile.toPath())) {
+            "Release signing keystore must be outside the repository."
+        }
+        check(keystoreFile.isFile) {
+            "Release signing keystore was not found at SIGNING_KEYSTORE_PATH."
+        }
+        check(!providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull.isNullOrBlank()) {
+            "Release signing requires SIGNING_STORE_PASSWORD."
+        }
+        check(!providers.environmentVariable("SIGNING_KEY_ALIAS").orNull.isNullOrBlank()) {
+            "Release signing requires SIGNING_KEY_ALIAS."
+        }
+        check(!providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull.isNullOrBlank()) {
+            "Release signing requires SIGNING_KEY_PASSWORD."
+        }
+    }
+}
+
 dependencies {
     implementation(projects.feature.attributions)
     implementation(projects.feature.balance)
@@ -145,7 +178,6 @@ dependencies {
     implementation(projects.feature.search)
     implementation(projects.feature.settings)
     implementation(projects.feature.transactions)
-    implementation(projects.feature.poll.impl)
     implementation(projects.shared.base)
     implementation(projects.shared.data.core)
     implementation(projects.shared.domain)
@@ -163,7 +195,6 @@ dependencies {
     implementation(libs.bundles.compose)
     implementation(libs.bundles.activity)
     implementation(libs.bundles.google)
-    implementation(libs.bundles.firebase)
     implementation(libs.datastore)
     implementation(libs.androidx.security)
     implementation(libs.androidx.biometrics)
