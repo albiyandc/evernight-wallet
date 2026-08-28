@@ -12,6 +12,9 @@ Lisensi: GPL-3.0
   tes manual sebelum dinyatakan selesai.
 - Tahap selesai: `0.4.0-beta` — fondasi domain dan verifikasi otomatis selesai;
   telah dikomit pada branch sendiri; belum dipush.
+- `0.5.0-beta` telah diimplementasikan dan auto-verified secara lokal; Home
+  tetap memakai tampilan lama, sementara ringkasan aset berada di tab Accounts.
+  Verifikasi penuh lulus; tes manual belum dilakukan.
 - Pemeriksaan statis, konfigurasi Gradle, `assembleDebug`, dan seluruh task
   `testDebugUnitTest` telah lulus menggunakan JBR 21 dan Android SDK API 34.
 
@@ -23,7 +26,7 @@ Lisensi: GPL-3.0
 | ✅ Selesai | `0.2.0-alpha` | Fork hardening dan identitas aplikasi | APK fork yang aman dipasang | Sol Medium | Luna | Sol Medium |
 | 🟡 Berjalan | `0.3.0-beta` | Memperbaiki bug: saldo masih terlihat pada dashboard awal setelah fitur sembunyikan saldo ditekan | APK beta untuk penggunaan terbatas | Sol Medium | Luna | Sol Medium |
 | ✅ Selesai | `0.4.0-beta` | Fondasi pemisahan Uang Tersedia dan Tabungan/Dana Terkunci | Implementasi domain dan verifikasi otomatis selesai; telah dikomit pada branch sendiri, belum dipush | Sol Medium | Luna | Sol Medium |
-| ⬜ Belum dimulai | `0.5.0-beta` | Tampilan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset | Pemisahan aset dapat digunakan dan diuji | Sol Medium | Luna | Sol Medium |
+| Auto-verified | `0.5.0-beta` | Ringkasan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset pada Accounts; Home tetap visual lama | Implementasi Accounts dan verifikasi penuh selesai; tes manual belum dilakukan | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `0.6.0-beta` | Budget mingguan | Limit mingguan dan progres pengeluaran | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `1.0.0` | Stabilisasi dan kesiapan penggunaan | APK release pribadi | Sol Medium | Luna | Sol Medium, pemeriksaan final |
 
@@ -82,6 +85,26 @@ Catatan lokal: path repository saat ini mengandung spasi. Proses build berhasil 
 - Backup dan restore JSON lama tetap didukung.
 - Tidak menggunakan `fallbackToDestructiveMigration`.
 - Perubahan data diuji dengan skenario upgrade dan round-trip backup/restore.
+
+### `0.5.0-beta` — Ringkasan pemisahan aset pada Accounts
+
+- Home tetap menggunakan layout lama: greeting/calendar, satu saldo besar,
+  kartu income/expense, cashflow, dan transaksi. Saldo besar tetap berasal dari
+  `CalcWalletBalanceAct` dan berarti Uang Tersedia.
+- Tab Accounts menampilkan tiga arti yang eksplisit—Uang Tersedia, Dana
+  Terkunci, dan Total Aset—di area ringkasan yang sudah ada, dengan ikon vector
+  repository dan tanpa mengubah kartu akun atau navigasi.
+- Semua mata uang native dipertahankan terpisah dan diurutkan deterministik;
+  mata uang dasar diprioritaskan jika tersedia.
+- `WalletAssetBreakdownUseCase` membaca satu snapshot transaksi, hanya sampai
+  waktu saat ini, dan mempertahankan aturan `settled` legacy.
+- `hideTotalBalance` Accounts tetap menyembunyikan area nominal secara utuh;
+  perilaku privasi Home 0.3.0 dan reveal sementara tidak diubah.
+- Seluruh unit test debug, Paparazzi Accounts/Home Light/Dark, kompilasi widget,
+  dan `assembleDebug` lulus secara lokal; belum ada klaim tes manual.
+- Metadata lokal: `versionName 0.5.0-beta`, `versionCode 209`.
+- Status handoff: review Sol dan verifikasi penuh otomatis telah lulus; tes
+  manual belum dilakukan.
 
 ### `0.6.0-beta` — Budget mingguan
 
