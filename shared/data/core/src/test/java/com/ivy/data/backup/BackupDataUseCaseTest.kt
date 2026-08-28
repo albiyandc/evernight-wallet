@@ -13,6 +13,7 @@ import com.ivy.data.db.dao.fake.FakeSettingsDao
 import com.ivy.data.db.dao.fake.FakeTagAssociationDao
 import com.ivy.data.db.dao.fake.FakeTagDao
 import com.ivy.data.db.dao.fake.FakeTransactionDao
+import com.ivy.data.db.entity.BudgetEntity
 import com.ivy.data.repository.AccountRepository
 import com.ivy.data.repository.CurrencyRepository
 import com.ivy.data.repository.fake.fakeRepositoryMemoFactory
@@ -23,6 +24,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.util.UUID
 
 class BackupDataUseCaseTest {
     private fun newBackupDataUseCase(
@@ -114,5 +116,29 @@ class BackupDataUseCaseTest {
     @Test
     fun `backup compatibility with 450 (150)`() = runTest {
         backupTestCase("450-150")
+    }
+
+    @Test
+    fun `weekly budget target survives backup round trip`() = runTest {
+        val sourceBudgetDao = FakeBudgetDao()
+        sourceBudgetDao.save(
+            BudgetEntity(
+                name = "Synthetic budget",
+                amount = 1_000.0,
+                weeklyAmount = 250.0,
+                categoryIdsSerialized = null,
+                accountIdsSerialized = null,
+                orderId = 0.0,
+                id = UUID.randomUUID(),
+            )
+        )
+        val exported = newBackupDataUseCase(budgetDao = sourceBudgetDao)
+            .generateJsonBackup()
+
+        val restoredBudgetDao = FakeBudgetDao()
+        newBackupDataUseCase(budgetDao = restoredBudgetDao)
+            .importJson(exported, onProgress = {})
+
+        restoredBudgetDao.findAll().single().weeklyAmount shouldBe 250.0
     }
 }
