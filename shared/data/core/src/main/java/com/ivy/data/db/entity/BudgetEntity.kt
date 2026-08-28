@@ -17,6 +17,8 @@ data class BudgetEntity(
     val name: String,
     @SerialName("amount")
     val amount: Double,
+    @SerialName("weeklyAmount")
+    val weeklyAmount: Double? = null,
 
     @SerialName("categoryIdsSerialized")
     val categoryIdsSerialized: String?,

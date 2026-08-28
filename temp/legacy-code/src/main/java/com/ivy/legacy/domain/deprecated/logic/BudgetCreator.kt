@@ -18,13 +18,15 @@ class BudgetCreator @Inject constructor(
     ) {
         val name = data.name
         if (name.isBlank()) return
-        if (data.amount <= 0) return
+        if (!data.amount.isFinite() || data.amount <= 0.0) return
+        if (!Budget.isValidWeeklyAmount(data.amount, data.weeklyAmount)) return
 
         try {
             val newBudget = ioThread {
                 val budget = Budget(
                     name = name.trim(),
                     amount = data.amount,
+                    weeklyAmount = data.weeklyAmount,
                     categoryIdsSerialized = data.categoryIdsSerialized,
                     accountIdsSerialized = data.accountIdsSerialized,
                     orderId = budgetDao.findMaxOrderNum().nextOrderNum(),
@@ -46,7 +48,7 @@ class BudgetCreator @Inject constructor(
         onRefreshUI: suspend (Budget) -> Unit
     ) {
         if (updatedBudget.name.isBlank()) return
-        if (updatedBudget.amount <= 0.0) return
+        if (!updatedBudget.validate()) return
 
         try {
             ioThread {

@@ -50,6 +50,7 @@ import com.ivy.wallet.ui.theme.modal.ModalDelete
 import com.ivy.wallet.ui.theme.modal.ModalTitle
 import com.ivy.wallet.ui.theme.modal.edit.AmountModal
 import com.ivy.wallet.ui.theme.toComposeColor
+import com.ivy.wallet.ui.theme.components.IvyCheckboxWithText
 import java.util.UUID
 
 @Deprecated("Old design system. Use `:ivy-design` and Material3")
@@ -81,6 +82,12 @@ fun BoxWithConstraintsScope.BudgetModal(
     var amount by remember(modal) {
         mutableDoubleStateOf(initialBudget?.amount ?: 0.0)
     }
+    var weeklyAmountEnabled by remember(modal) {
+        mutableStateOf(initialBudget?.weeklyAmount != null)
+    }
+    var weeklyAmount by remember(modal) {
+        mutableDoubleStateOf(initialBudget?.weeklyAmount ?: 0.0)
+    }
     var categoryIds by remember(modal) {
         mutableStateOf(modal?.budget?.parseCategoryIds() ?: emptyList())
     }
@@ -89,6 +96,7 @@ fun BoxWithConstraintsScope.BudgetModal(
     }
 
     var amountModalVisible by remember(modal) { mutableStateOf(false) }
+    var weeklyAmountModalVisible by remember(modal) { mutableStateOf(false) }
     var deleteModalVisible by remember(modal) { mutableStateOf(false) }
 
     IvyModal(
@@ -98,13 +106,19 @@ fun BoxWithConstraintsScope.BudgetModal(
         PrimaryAction = {
             ModalAddSave(
                 item = modal?.budget,
-                enabled = nameTextFieldValue.text.isNotNullOrBlank() && amount > 0.0
+                enabled = nameTextFieldValue.text.isNotNullOrBlank() &&
+                    amount > 0.0 &&
+                    Budget.isValidWeeklyAmount(
+                        monthlyAmount = amount,
+                        weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled }
+                    )
             ) {
                 if (initialBudget != null) {
                     onEdit(
                         initialBudget.copy(
                             name = nameTextFieldValue.text.trim(),
                             amount = amount,
+                            weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled },
                             categoryIdsSerialized = Budget.serialize(categoryIds),
                             accountIdsSerialized = Budget.serialize(accountIds)
                         )
@@ -114,6 +128,7 @@ fun BoxWithConstraintsScope.BudgetModal(
                         CreateBudgetData(
                             name = nameTextFieldValue.text.trim(),
                             amount = amount,
+                            weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled },
                             categoryIdsSerialized = Budget.serialize(categoryIds),
                             accountIdsSerialized = Budget.serialize(accountIds)
                         )
@@ -182,6 +197,29 @@ fun BoxWithConstraintsScope.BudgetModal(
         ) {
             amountModalVisible = true
         }
+
+        Spacer(Modifier.height(24.dp))
+
+        IvyCheckboxWithText(
+            modifier = Modifier.padding(horizontal = 32.dp),
+            text = stringResource(R.string.weekly_budget_target),
+            checked = weeklyAmountEnabled,
+            onCheckedChange = { weeklyAmountEnabled = it }
+        )
+
+        if (weeklyAmountEnabled) {
+            Spacer(Modifier.height(16.dp))
+
+            ModalAmountSection(
+                label = stringResource(R.string.weekly_budget_amount_uppercase),
+                currency = modal?.baseCurrency ?: "",
+                amount = weeklyAmount,
+                amountPaddingTop = 24.dp,
+                amountPaddingBottom = 0.dp
+            ) {
+                weeklyAmountModalVisible = true
+            }
+        }
     }
 
     val amountModalId = remember(modal, amount) {
@@ -195,6 +233,19 @@ fun BoxWithConstraintsScope.BudgetModal(
         dismiss = { amountModalVisible = false }
     ) {
         amount = it
+    }
+
+    val weeklyAmountModalId = remember(modal, weeklyAmount) {
+        UUID.randomUUID()
+    }
+    AmountModal(
+        id = weeklyAmountModalId,
+        visible = weeklyAmountModalVisible,
+        currency = modal?.baseCurrency ?: "",
+        initialAmount = weeklyAmount,
+        dismiss = { weeklyAmountModalVisible = false }
+    ) {
+        weeklyAmount = it
     }
 
     DeleteModal(

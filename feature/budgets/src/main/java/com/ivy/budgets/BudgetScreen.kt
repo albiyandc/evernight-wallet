@@ -22,10 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ivy.base.legacy.Theme
 import com.ivy.budgets.model.DisplayBudget
 import com.ivy.design.api.LocalTimeFormatter
 import com.ivy.design.l0_system.UI
 import com.ivy.design.l0_system.style
+import com.ivy.legacy.IvyWalletPreview
 import com.ivy.legacy.legacy.ui.theme.components.BudgetBattery
 import com.ivy.legacy.utils.clickableNoIndication
 import com.ivy.legacy.utils.format
@@ -39,6 +41,7 @@ import com.ivy.wallet.ui.theme.components.IvyIcon
 import com.ivy.wallet.ui.theme.components.ReorderButton
 import com.ivy.wallet.ui.theme.components.ReorderModalSingleType
 import com.ivy.wallet.ui.theme.wallet.AmountCurrencyB1
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun BoxWithConstraintsScope.BudgetScreen(screen: BudgetScreen) {
@@ -312,6 +315,20 @@ private fun BudgetItem(
 
     Spacer(Modifier.height(12.dp))
 
+    val weeklyAmount = displayBudget.budget.weeklyAmount
+    if (weeklyAmount != null) {
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            modifier = Modifier.padding(horizontal = 24.dp),
+            text = stringResource(R.string.monthly_budget_label),
+            style = UI.typo.c.style(
+                color = Gray,
+                fontWeight = FontWeight.ExtraBold
+            )
+        )
+    }
+
     BudgetBattery(
         modifier = Modifier.padding(horizontal = 16.dp),
         currency = baseCurrency,
@@ -320,6 +337,33 @@ private fun BudgetItem(
         backgroundNotFilled = UI.colors.medium
     ) {
         onClick()
+    }
+
+    if (weeklyAmount != null) {
+        Spacer(Modifier.height(8.dp))
+
+        Spacer(Modifier.height(4.dp))
+
+        Text(
+            modifier = Modifier.padding(horizontal = 24.dp),
+            text = stringResource(R.string.weekly_budget_label),
+            style = UI.typo.c.style(
+                color = Gray,
+                fontWeight = FontWeight.ExtraBold
+            )
+        )
+
+        Spacer(Modifier.height(4.dp))
+
+        BudgetBattery(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            currency = baseCurrency,
+            expenses = displayBudget.weeklySpentAmount ?: 0.0,
+            budget = weeklyAmount,
+            backgroundNotFilled = UI.colors.medium
+        ) {
+            onClick()
+        }
     }
 }
 
@@ -363,5 +407,41 @@ private fun NoBudgetsEmptyState(
         )
 
         Spacer(Modifier.height(96.dp))
+    }
+}
+
+/** For screenshot testing. */
+@Composable
+fun BudgetScreenUiTest(isDark: Boolean) {
+    val theme = if (isDark) Theme.DARK else Theme.LIGHT
+    IvyWalletPreview(theme = theme) {
+        UI(
+            state = BudgetScreenState(
+                baseCurrency = "IDR",
+                budgets = persistentListOf(
+                    DisplayBudget(
+                        budget = com.ivy.legacy.datamodel.Budget(
+                            name = "Food & Drinks",
+                            amount = 2_000_000.0,
+                            weeklyAmount = 500_000.0,
+                            categoryIdsSerialized = null,
+                            accountIdsSerialized = null,
+                            orderId = 0.0,
+                        ),
+                        spentAmount = 1_500_000.0,
+                        weeklySpentAmount = 375_000.0,
+                    )
+                ),
+                categories = persistentListOf(),
+                accounts = persistentListOf(),
+                categoryBudgetsTotal = 0.0,
+                appBudgetMax = 2_000_000.0,
+                totalRemainingBudgetText = null,
+                timeRange = null,
+                reorderModalVisible = false,
+                budgetModalData = null,
+            ),
+            onEvent = {}
+        )
     }
 }

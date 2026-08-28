@@ -296,6 +296,10 @@
     <string name="create_budget">Create budget</string>
     <string name="budget_name">Budget name</string>
     <string name="budget_amount_uppercase">BUDGET AMOUNT</string>
+    <string name="weekly_budget_target">Set a weekly pacing target (optional)</string>
+    <string name="monthly_budget_label">Monthly progress</string>
+    <string name="weekly_budget_label">Weekly progress</string>
+    <string name="weekly_budget_amount_uppercase">WEEKLY TARGET</string>
     <string name="confirm_budget_deletion_warning">Are you sure you want to delete the "%1$s" budget?</string>
     <string name="edit_savings_goal">Edit Savings goal</string>
     <string name="choose_icon">Select an icon</string>

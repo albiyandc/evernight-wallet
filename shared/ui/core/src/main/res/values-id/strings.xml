@@ -293,6 +293,10 @@
     <string name="create_budget">Buat Anggaran</string>
     <string name="budget_name">Nama Anggaran</string>
     <string name="budget_amount_uppercase">JUMLAH ANGGARAN</string>
+    <string name="weekly_budget_target">Atur target mingguan (opsional)</string>
+    <string name="monthly_budget_label">Progres bulanan</string>
+    <string name="weekly_budget_label">Progres mingguan</string>
+    <string name="weekly_budget_amount_uppercase">TARGET MINGGUAN</string>
     <string name="confirm_budget_deletion_warning">Apakah Anda yakin ingin menghapus anggaran "%1$s"?</string>
     <string name="edit_savings_goal">Edit Tujuan Tabungan</string>
     <string name="choose_icon">Pilih ikon</string>

@@ -7,6 +7,7 @@ import java.util.UUID
 fun BudgetEntity.toLegacyDomain(): Budget = Budget(
     name = name,
     amount = amount,
+    weeklyAmount = weeklyAmount,
     categoryIdsSerialized = categoryIdsSerialized,
     accountIdsSerialized = accountIdsSerialized,
     isSynced = isSynced,
@@ -49,5 +50,6 @@ private fun parseIdsString(idsString: String?): List<UUID> {
 }
 
 fun BudgetEntity.validate(): Boolean {
-    return name.isNotEmpty() && amount > 0.0
+    return name.isNotEmpty() && amount.isFinite() && amount > 0.0 &&
+        Budget.isValidWeeklyAmount(amount, weeklyAmount)
 }

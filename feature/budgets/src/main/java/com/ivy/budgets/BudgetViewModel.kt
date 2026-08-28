@@ -13,14 +13,8 @@ import com.ivy.base.time.TimeProvider
 import com.ivy.budgets.model.DisplayBudget
 import com.ivy.data.db.dao.write.WriteBudgetDao
 import com.ivy.data.model.Category
-import com.ivy.data.model.Expense
-import com.ivy.data.model.Income
-import com.ivy.data.model.Transaction
-import com.ivy.data.model.Transfer
 import com.ivy.data.repository.CategoryRepository
-import com.ivy.data.temp.migration.getAccountId
 import com.ivy.data.temp.migration.getValue
-import com.ivy.frp.sumOfSuspend
 import com.ivy.legacy.data.model.FromToTimeRange
 import com.ivy.legacy.data.model.toCloseTimeRange
 import com.ivy.legacy.datamodel.Account
@@ -191,6 +185,34 @@ class BudgetViewModel @Inject constructor(
                 startDayOfMonth = startDateOfMonth
             ).toRange(startDateOfMonth = startDateOfMonth, timeConverter, timeProvider)
             val budgets = budgetsAct(Unit)
+            val now = timeProvider.utcNow()
+            val monthlyRange = BudgetPeriodRange(
+                fromInclusive = timeRange.from(),
+                toExclusive = timeRange.to().plusNanos(1)
+            )
+            val weeklyRange = BudgetPeriodRanges.currentLocalIsoWeekWithin(
+                now = now,
+                zoneId = timeProvider.getZoneId(),
+                monthlyRange = monthlyRange
+            )
+            val budgetExpenses = historyTrnsAct(timeRange.toCloseTimeRange())
+                .filterIsInstance<com.ivy.data.model.Expense>()
+                .map { expense ->
+                    BudgetExpense(
+                        time = expense.time,
+                        accountId = expense.account.value,
+                        categoryId = expense.category?.value,
+                        amount = exchangeAct(
+                            ExchangeAct.Input(
+                                data = ExchangeData(
+                                    baseCurrency = baseCurrency,
+                                    fromCurrency = trnCurrency(expense, accounts, baseCurrency)
+                                ),
+                                amount = expense.getValue()
+                            )
+                        ).orNull()?.toDouble() ?: 0.0
+                    )
+                }
 
             appBudgetMax.doubleValue = budgets
                 .filter { it.categoryIdsSerialized.isNullOrBlank() }
@@ -202,14 +224,17 @@ class BudgetViewModel @Inject constructor(
 
             this@BudgetViewModel.budgets.value = com.ivy.legacy.utils.ioThread {
                 budgets.map {
+                    val progress = BudgetProgressCalculator.calculate(
+                        budget = it,
+                        expenses = budgetExpenses,
+                        now = now,
+                        monthlyRange = monthlyRange,
+                        weeklyRange = weeklyRange
+                    )
                     DisplayBudget(
                         budget = it,
-                        spentAmount = calculateSpentAmount(
-                            budget = it,
-                            transactions = historyTrnsAct(timeRange.toCloseTimeRange()),
-                            accounts = accounts,
-                            baseCurrencyCode = baseCurrency
-                        )
+                        spentAmount = progress.monthlySpent,
+                        weeklySpentAmount = progress.weeklySpent
                     )
                 }.toImmutableList()
             }
@@ -221,46 +246,6 @@ class BudgetViewModel @Inject constructor(
             this@BudgetViewModel.baseCurrency.value = baseCurrency
             this@BudgetViewModel.timeRange.value = timeRange
         }
-    }
-
-    private suspend fun calculateSpentAmount(
-        budget: Budget,
-        transactions: List<Transaction>,
-        baseCurrencyCode: String,
-        accounts: List<Account>
-    ): Double {
-        // TODO: Re-work this by creating an FPAction for it
-        val accountsFilter = budget.parseAccountIds()
-        val categoryFilter = budget.parseCategoryIds()
-
-        return transactions
-            .filter { accountsFilter.isEmpty() || accountsFilter.contains(it.getAccountId()) }
-            .filter { categoryFilter.isEmpty() || categoryFilter.contains(it.category?.value) }
-            .sumOfSuspend {
-                when (it) {
-                    is Income -> {
-                        0.0 // ignore income
-                    }
-
-                    is Expense -> {
-                        // increment spent amount
-                        exchangeAct(
-                            ExchangeAct.Input(
-                                data = ExchangeData(
-                                    baseCurrency = baseCurrencyCode,
-                                    fromCurrency = trnCurrency(it, accounts, baseCurrencyCode)
-                                ),
-                                amount = it.getValue()
-                            )
-                        ).orNull()?.toDouble() ?: 0.0
-                    }
-
-                    is Transfer -> {
-                        // ignore transfers for simplicity
-                        0.0
-                    }
-                }
-            }
     }
 
     private fun createBudget(data: CreateBudgetData) {

@@ -9,6 +9,7 @@ import java.util.UUID
 data class Budget(
     val name: String,
     val amount: Double,
+    val weeklyAmount: Double? = null,
 
     val categoryIdsSerialized: String?,
     val accountIdsSerialized: String?,
@@ -22,6 +23,7 @@ data class Budget(
     fun toEntity(): BudgetEntity = BudgetEntity(
         name = name,
         amount = amount,
+        weeklyAmount = weeklyAmount,
         categoryIdsSerialized = categoryIdsSerialized,
         accountIdsSerialized = accountIdsSerialized,
         isSynced = isSynced,
@@ -33,6 +35,12 @@ data class Budget(
     companion object {
         fun serialize(ids: List<UUID>): String {
             return ids.joinToString(separator = ",")
+        }
+
+        fun isValidWeeklyAmount(monthlyAmount: Double, weeklyAmount: Double?): Boolean {
+            return weeklyAmount == null || (
+                weeklyAmount.isFinite() && weeklyAmount > 0.0 && weeklyAmount <= monthlyAmount
+                )
         }
     }
 
@@ -58,6 +66,7 @@ data class Budget(
     }
 
     fun validate(): Boolean {
-        return name.isNotEmpty() && amount > 0.0
+        return name.isNotEmpty() && amount.isFinite() && amount > 0.0 &&
+            isValidWeeklyAmount(amount, weeklyAmount)
     }
 }
