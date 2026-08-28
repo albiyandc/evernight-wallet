@@ -1,7 +1,5 @@
 package com.ivy.accounts
 
-import android.annotation.SuppressLint
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -19,15 +17,12 @@ import com.ivy.domain.features.Features
 import com.ivy.legacy.IvyWalletCtx
 import com.ivy.legacy.data.model.AccountData
 import com.ivy.legacy.data.model.toCloseTimeRange
-import com.ivy.legacy.utils.format
 import com.ivy.legacy.utils.ioThread
 import com.ivy.ui.ComposeViewModel
-import com.ivy.ui.R
 import com.ivy.wallet.domain.action.settings.BaseCurrencyAct
 import com.ivy.wallet.domain.action.viewmodel.account.AccountDataAct
-import com.ivy.wallet.domain.action.wallet.CalcWalletBalanceAct
+import com.ivy.domain.usecase.wallet.WalletAssetBreakdownUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
@@ -36,14 +31,11 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @Stable
-@SuppressLint("StaticFieldLeak")
 @HiltViewModel
 class AccountsViewModel @Inject constructor(
-    @ApplicationContext
-    private val context: Context,
     private val ivyContext: IvyWalletCtx,
     private val sharedPrefs: SharedPrefs,
-    private val calcWalletBalanceAct: CalcWalletBalanceAct,
+    private val walletAssetBreakdownUseCase: WalletAssetBreakdownUseCase,
     private val baseCurrencyAct: BaseCurrencyAct,
     private val accountDataAct: AccountDataAct,
     private val accountRepository: AccountRepository,
@@ -54,11 +46,8 @@ class AccountsViewModel @Inject constructor(
 ) : ComposeViewModel<AccountsState, AccountsEvent>() {
     private var baseCurrency by mutableStateOf("")
     private var accountsData by mutableStateOf(listOf<AccountData>())
-    private var totalBalanceWithExcluded by mutableStateOf("")
-    private var totalBalanceWithExcludedText by mutableStateOf("")
-    private var totalBalanceWithoutExcluded by mutableStateOf("")
-    private var totalBalanceWithoutExcludedText by mutableStateOf("")
     private var reorderVisible by mutableStateOf(false)
+    private var assetBreakdown by mutableStateOf(AccountsAssetBreakdown.Empty)
 
     init {
         viewModelScope.launch {
@@ -85,13 +74,10 @@ class AccountsViewModel @Inject constructor(
         return AccountsState(
             baseCurrency = getBaseCurrency(),
             accountsData = getAccountsData(),
-            totalBalanceWithExcluded = getTotalBalanceWithExcluded(),
-            totalBalanceWithExcludedText = getTotalBalanceWithExcludedText(),
-            totalBalanceWithoutExcluded = getTotalBalanceWithoutExcluded(),
-            totalBalanceWithoutExcludedText = getTotalBalanceWithoutExcludedText(),
             reorderVisible = getReorderVisible(),
             compactAccountsModeEnabled = getCompactAccountsMode(),
-            hideTotalBalance = getHideTotalBalance()
+            hideTotalBalance = getHideTotalBalance(),
+            assetBreakdown = assetBreakdown
         )
     }
 
@@ -108,26 +94,6 @@ class AccountsViewModel @Inject constructor(
     @Composable
     private fun getAccountsData(): ImmutableList<AccountData> {
         return accountsData.toImmutableList()
-    }
-
-    @Composable
-    private fun getTotalBalanceWithExcluded(): String {
-        return totalBalanceWithExcluded
-    }
-
-    @Composable
-    private fun getTotalBalanceWithExcludedText(): String {
-        return totalBalanceWithExcludedText
-    }
-
-    @Composable
-    private fun getTotalBalanceWithoutExcluded(): String {
-        return totalBalanceWithoutExcluded
-    }
-
-    @Composable
-    private fun getTotalBalanceWithoutExcludedText(): String {
-        return totalBalanceWithoutExcludedText
     }
 
     @Composable
@@ -174,6 +140,9 @@ class AccountsViewModel @Inject constructor(
         val baseCurrencyCode = baseCurrencyAct(Unit)
         val accounts = accountRepository.findAll().toImmutableList()
 
+        val walletAssetBreakdown = walletAssetBreakdownUseCase.calculate()
+            .toAccountsAssetBreakdown(baseCurrencyCode)
+
         val includeTransfersInCalc =
             sharedPrefs.getBoolean(SharedPrefs.TRANSFERS_AS_INCOME_EXPENSE, false)
 
@@ -186,37 +155,9 @@ class AccountsViewModel @Inject constructor(
             )
         )
 
-        val totalBalanceWithExcludedAccounts = calcWalletBalanceAct(
-            CalcWalletBalanceAct.Input(
-                baseCurrency = baseCurrencyCode,
-                withExcluded = true
-            )
-        ).toDouble()
-
-        val totalBalanceWithoutExcludedAccounts = calcWalletBalanceAct(
-            CalcWalletBalanceAct.Input(
-                baseCurrency = baseCurrencyCode
-            )
-        ).toDouble()
-
         baseCurrency = baseCurrencyCode
         accountsData = accountsDataList
-        totalBalanceWithExcluded = totalBalanceWithExcludedAccounts.toString()
-        totalBalanceWithExcludedText = context.getString(
-            R.string.total,
-            baseCurrencyCode,
-            totalBalanceWithExcludedAccounts.format(
-                baseCurrencyCode
-            )
-        )
-        totalBalanceWithoutExcluded = totalBalanceWithoutExcludedAccounts.toString()
-        totalBalanceWithoutExcludedText = context.getString(
-            R.string.total_exclusive,
-            baseCurrencyCode,
-            totalBalanceWithoutExcludedAccounts.format(
-                baseCurrencyCode
-            )
-        )
+        assetBreakdown = walletAssetBreakdown
     }
 
     private fun reorderModalVisible(visible: Boolean) {

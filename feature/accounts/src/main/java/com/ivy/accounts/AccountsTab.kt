@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,6 +63,7 @@ import com.ivy.wallet.ui.theme.components.ReorderModalSingleType
 import com.ivy.wallet.ui.theme.dynamicContrast
 import com.ivy.wallet.ui.theme.findContrastTextColor
 import com.ivy.wallet.ui.theme.toComposeColor
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import java.util.UUID
 
@@ -138,12 +142,9 @@ private fun BoxWithConstraintsScope.UI(
             if (!state.hideTotalBalance) {
                 Column {
                     Spacer(Modifier.height(16.dp))
-                    IncomeExpensesRow(
-                        currency = state.baseCurrency,
-                        incomeLabel = stringResource(id = R.string.total_balance),
-                        income = state.totalBalanceWithoutExcluded.toDoubleOrNull() ?: 0.00,
-                        expensesLabel = stringResource(id = R.string.total_balance_excluded),
-                        expenses = state.totalBalanceWithExcluded.toDoubleOrNull() ?: 0.00
+                    AccountsAssetSummary(
+                        breakdown = state.assetBreakdown,
+                        fallbackCurrency = state.baseCurrency,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -199,6 +200,81 @@ private fun BoxWithConstraintsScope.UI(
                 fontWeight = FontWeight.Bold
             )
         )
+    }
+}
+
+@Composable
+private fun AccountsAssetSummary(
+    breakdown: AccountsAssetBreakdown,
+    fallbackCurrency: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .testTag("accounts_asset_breakdown")
+    ) {
+        AccountsAssetSummaryRow(
+            label = stringResource(R.string.available_money),
+            icon = R.drawable.ic_vue_money_wallet,
+            amounts = breakdown.available,
+            fallbackCurrency = fallbackCurrency,
+        )
+        Spacer(Modifier.height(8.dp))
+        AccountsAssetSummaryRow(
+            label = stringResource(R.string.locked_funds),
+            icon = R.drawable.ic_vue_main_home_safe,
+            amounts = breakdown.locked,
+            fallbackCurrency = fallbackCurrency,
+        )
+        Spacer(Modifier.height(8.dp))
+        AccountsAssetSummaryRow(
+            label = stringResource(R.string.total_assets),
+            icon = R.drawable.ic_vue_money_coins,
+            amounts = breakdown.total,
+            fallbackCurrency = fallbackCurrency,
+        )
+    }
+}
+
+@Composable
+private fun AccountsAssetSummaryRow(
+    label: String,
+    icon: Int,
+    amounts: ImmutableList<AccountsAssetAmount>,
+    fallbackCurrency: String,
+) {
+    val displayAmounts = amounts.ifEmpty {
+        persistentListOf(AccountsAssetAmount(currency = fallbackCurrency, amount = 0.0))
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            modifier = Modifier.size(20.dp),
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = UI.colors.pureInverse,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            modifier = Modifier.weight(1f),
+            text = label,
+            style = UI.typo.c.style(
+                color = UI.colors.pureInverse,
+                fontWeight = FontWeight.ExtraBold,
+            ),
+        )
+        Column(horizontalAlignment = Alignment.End) {
+            displayAmounts.forEach { amount ->
+                Text(
+                    text = amount.toDisplayText(hideBalance = false),
+                    style = UI.typo.nB2.style(color = UI.colors.pureInverse),
+                )
+            }
+        }
     }
 }
 
@@ -410,13 +486,10 @@ private fun PreviewAccountsTabCompactModeDisabled(theme: Theme = Theme.LIGHT) {
                     monthlyIncome = 400.0
                 ),
             ),
-            totalBalanceWithExcluded = "25.54",
-            totalBalanceWithExcludedText = "BGN 25.54",
-            totalBalanceWithoutExcluded = "25.54",
-            totalBalanceWithoutExcludedText = "BGN 25.54",
             reorderVisible = false,
             compactAccountsModeEnabled = false,
-            hideTotalBalance = false
+            hideTotalBalance = false,
+            assetBreakdown = previewAssetBreakdown(),
         )
         UI(state = state)
     }
@@ -497,17 +570,30 @@ private fun PreviewAccountsTabCompactModeEnabled(theme: Theme = Theme.LIGHT) {
                     monthlyIncome = 400.0
                 ),
             ),
-            totalBalanceWithExcluded = "25.54",
-            totalBalanceWithExcludedText = "BGN 25.54",
-            totalBalanceWithoutExcluded = "25.54",
-            totalBalanceWithoutExcludedText = "BGN 25.54",
             reorderVisible = false,
             compactAccountsModeEnabled = true,
-            hideTotalBalance = false
+            hideTotalBalance = false,
+            assetBreakdown = previewAssetBreakdown(),
         )
         UI(state = state)
     }
 }
+
+private fun previewAssetBreakdown() = AccountsAssetBreakdown(
+    available = persistentListOf(
+        AccountsAssetAmount(currency = "BGN", amount = 25.54),
+        AccountsAssetAmount(currency = "EUR", amount = 100.0),
+    ),
+    locked = persistentListOf(
+        AccountsAssetAmount(currency = "BGN", amount = 50.0),
+        AccountsAssetAmount(currency = "USD", amount = 20.0),
+    ),
+    total = persistentListOf(
+        AccountsAssetAmount(currency = "BGN", amount = 75.54),
+        AccountsAssetAmount(currency = "EUR", amount = 100.0),
+        AccountsAssetAmount(currency = "USD", amount = 20.0),
+    ),
+)
 
 /** For screen shot testing **/
 @Composable

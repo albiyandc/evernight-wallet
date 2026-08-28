@@ -8,11 +8,8 @@ import kotlinx.collections.immutable.ImmutableList
 data class AccountsState(
     val baseCurrency: String,
     val accountsData: ImmutableList<AccountData>,
-    val totalBalanceWithExcluded: String,
-    val totalBalanceWithExcludedText: String,
-    val totalBalanceWithoutExcluded: String,
-    val totalBalanceWithoutExcludedText: String,
     val reorderVisible: Boolean,
     val compactAccountsModeEnabled: Boolean,
     val hideTotalBalance: Boolean,
+    val assetBreakdown: AccountsAssetBreakdown = AccountsAssetBreakdown.Empty,
 )

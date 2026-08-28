@@ -3,6 +3,7 @@ package com.ivy.domain.usecase.account
 import arrow.core.None
 import arrow.core.Option
 import com.ivy.data.model.AccountId
+import com.ivy.data.model.Transaction
 import com.ivy.data.model.Value
 import com.ivy.data.model.primitive.AssetCode
 import com.ivy.data.model.primitive.NonZeroDouble
@@ -44,9 +45,24 @@ class AccountBalanceUseCase @Inject constructor(
     suspend fun calculate(
         account: AccountId,
     ): Map<AssetCode, NonZeroDouble> {
+        return calculate(
+            account = account,
+            transactions = transactionRepository.findAll(),
+        )
+    }
+
+    /**
+     * Calculates an account balance from a caller-provided transaction
+     * snapshot. Callers calculating several accounts can share one repository
+     * read while retaining the same balance semantics as [calculate].
+     */
+    suspend fun calculate(
+        account: AccountId,
+        transactions: List<Transaction>,
+    ): Map<AssetCode, NonZeroDouble> {
         val accountStats = accountStatsUseCase.calculate(
             account = account,
-            transactions = transactionRepository.findAll()
+            transactions = transactions
         )
 
         return BalanceBuilder().run {
