@@ -1,6 +1,6 @@
 # Evernight Wallet Roadmap
 
-Terakhir diperbarui: 27 Agustus 2026  
+Terakhir diperbarui: 28 Agustus 2026
 Baseline commit: `710733dbe4729a437d573cdfb8429c50e617ded1`  
 Lisensi: GPL-3.0
 
@@ -15,6 +15,9 @@ Lisensi: GPL-3.0
 - `0.5.0-beta` telah diimplementasikan dan auto-verified secara lokal; Home
   tetap memakai tampilan lama, sementara ringkasan aset berada di tab Accounts.
   Verifikasi penuh lulus; tes manual belum dilakukan.
+- `0.6.0-beta` telah diimplementasikan dan auto-verified secara lokal. Budget
+  bulanan tetap menjadi induk, dengan target mingguan opsional; tes manual dan
+  eksekusi migration pada emulator/perangkat belum dilakukan.
 - Pemeriksaan statis, konfigurasi Gradle, `assembleDebug`, dan seluruh task
   `testDebugUnitTest` telah lulus menggunakan JBR 21 dan Android SDK API 34.
 
@@ -27,7 +30,7 @@ Lisensi: GPL-3.0
 | 🟡 Berjalan | `0.3.0-beta` | Memperbaiki bug: saldo masih terlihat pada dashboard awal setelah fitur sembunyikan saldo ditekan | APK beta untuk penggunaan terbatas | Sol Medium | Luna | Sol Medium |
 | ✅ Selesai | `0.4.0-beta` | Fondasi pemisahan Uang Tersedia dan Tabungan/Dana Terkunci | Implementasi domain dan verifikasi otomatis selesai; telah dikomit pada branch sendiri, belum dipush | Sol Medium | Luna | Sol Medium |
 | Auto-verified | `0.5.0-beta` | Ringkasan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset pada Accounts; Home tetap visual lama | Implementasi Accounts dan verifikasi penuh selesai; tes manual belum dilakukan | Sol Medium | Luna | Sol Medium |
-| ⬜ Belum dimulai | `0.6.0-beta` | Budget mingguan | Limit mingguan dan progres pengeluaran | Sol Medium | Luna | Sol Medium |
+| Auto-verified | `0.6.0-beta` | Budget bulanan dengan target mingguan opsional | Implementasi dan verifikasi otomatis selesai; tes manual serta migration pada perangkat masih menunggu | Sol Medium | Luna | Sol Medium |
 | ⬜ Belum dimulai | `1.0.0` | Stabilisasi dan kesiapan penggunaan | APK release pribadi | Sol Medium | Luna | Sol Medium, pemeriksaan final |
 
 ## Hasil Baseline `0.1.0-dev`
@@ -108,9 +111,29 @@ Catatan lokal: path repository saat ini mengandung spasi. Proses build berhasil 
 
 ### `0.6.0-beta` — Budget mingguan
 
-- Baru dimulai setelah pemisahan aset stabil.
-- Limit mingguan dan progres pengeluaran memiliki aturan periode yang jelas.
-- Tidak merusak budget lama, transaksi, database, atau backup.
+- Budget bulanan tetap menjadi induk dan sumber batas utama. Target mingguan
+  bersifat opsional; tidak ada budget mingguan mandiri.
+- Alur pembuatan mengatur nama, limit bulanan, kategori, dan akun terlebih
+  dahulu, kemudian menawarkan target mingguan opsional.
+- Kartu budget menampilkan progres bulan aktif dan, bila dikonfigurasi, progres
+  minggu aktif. Target mingguan kembali nol setiap Senin tanpa rollover;
+  progres bulanan tetap berjalan sampai periode bulanan selesai.
+- Pengeluaran yang cocok dengan filter akun/kategori dihitung pada kedua
+  progres. Income, transfer, dan transaksi masa depan tidak dihitung.
+- Minggu memakai zona waktu lokal dari Senin 00.00 sampai Minggu selesai. Jika
+  minggu melintasi batas periode bulanan, progres mingguan dibatasi pada irisan
+  minggu dan periode bulanan aktif.
+- Penyimpanan menambahkan `weeklyAmount` nullable melalui migration Room
+  `130 -> 131` tanpa backfill. Budget dan backup lama membaca nilai `null` dan
+  mempertahankan perilaku bulanan lama.
+- Backup baru harus mempertahankan `weeklyAmount`; import backup JSON lama dan
+  round-trip backup baru wajib diuji. `fallbackToDestructiveMigration` dilarang.
+- Widget tidak diubah karena tidak membaca data budget.
+- Unit test fokus dan penuh, round-trip backup, verifikasi screenshot Light/Dark,
+  kompilasi APK instrumentation, serta `assembleDebug` telah lulus.
+- Metadata lokal: `versionName 0.6.0-beta`, `versionCode 210`.
+- Status handoff: review Sol dan verifikasi otomatis telah lulus; tes manual dan
+  eksekusi migration `130 -> 131` pada emulator/perangkat belum dilakukan.
 
 ### `1.0.0` — Stabil
 
