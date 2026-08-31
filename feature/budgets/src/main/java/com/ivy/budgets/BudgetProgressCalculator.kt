@@ -4,6 +4,8 @@ import com.ivy.legacy.datamodel.Budget
 import java.time.Instant
 import java.util.UUID
 
+// Legacy budget filters are serialized as UUIDs; this DTO bridges them into calculation safely.
+@Suppress("DataClassTypedIDs")
 data class BudgetExpense(
     val time: Instant,
     val accountId: UUID,

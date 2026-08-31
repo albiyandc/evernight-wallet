@@ -8,7 +8,7 @@ import com.ivy.wallet.domain.data.Reorderable
 data class DisplayBudget(
     val budget: Budget,
     val spentAmount: Double,
-    val weeklySpentAmount: Double? = null,
+    val weeklySpentAmount: Double?,
 ) : Reorderable {
     override fun getItemOrderNum(): Double {
         return budget.orderId

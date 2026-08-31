@@ -11,5 +11,5 @@ data class AccountsState(
     val reorderVisible: Boolean,
     val compactAccountsModeEnabled: Boolean,
     val hideTotalBalance: Boolean,
-    val assetBreakdown: AccountsAssetBreakdown = AccountsAssetBreakdown.Empty,
+    val assetBreakdown: AccountsAssetBreakdown,
 )

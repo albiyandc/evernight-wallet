@@ -126,9 +126,11 @@ android {
 gradle.taskGraph.whenReady {
     val releaseTaskRequested = allTasks.any { task ->
         task.path.startsWith(":app:") &&
-            (task.name.startsWith("assembleRelease") ||
+            (
+                task.name.startsWith("assembleRelease") ||
                 task.name.startsWith("bundleRelease") ||
-                task.name.startsWith("packageRelease"))
+                task.name.startsWith("packageRelease")
+            )
     }
     if (releaseTaskRequested) {
         val keystorePath = providers.environmentVariable("SIGNING_KEYSTORE_PATH").orNull

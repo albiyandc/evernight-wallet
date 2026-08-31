@@ -65,7 +65,33 @@ data class BudgetModalData(
     val autoFocusKeyboard: Boolean = true,
 )
 
+internal class BudgetModalFormData(
+    val name: String,
+    val amount: Double,
+    val weeklyAmount: Double?,
+    val categoryIds: List<UUID>,
+    val accountIds: List<UUID>,
+) {
+    fun toCreateBudgetData(): CreateBudgetData = CreateBudgetData(
+        name = name,
+        amount = amount,
+        weeklyAmount = weeklyAmount,
+        categoryIdsSerialized = Budget.serialize(categoryIds),
+        accountIdsSerialized = Budget.serialize(accountIds),
+    )
+
+    fun toUpdatedBudget(budget: Budget): Budget = budget.copy(
+        name = name,
+        amount = amount,
+        weeklyAmount = weeklyAmount,
+        categoryIdsSerialized = Budget.serialize(categoryIds),
+        accountIdsSerialized = Budget.serialize(accountIds),
+    )
+}
+
 @Deprecated("Old design system. Use `:ivy-design` and Material3")
+// This legacy modal intentionally keeps its existing layout in one place.
+@Suppress("LongMethod")
 @Composable
 fun BoxWithConstraintsScope.BudgetModal(
     modal: BudgetModalData?,
@@ -113,26 +139,17 @@ fun BoxWithConstraintsScope.BudgetModal(
                         weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled }
                     )
             ) {
+                val formData = BudgetModalFormData(
+                    name = nameTextFieldValue.text.trim(),
+                    amount = amount,
+                    weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled },
+                    categoryIds = categoryIds,
+                    accountIds = accountIds,
+                )
                 if (initialBudget != null) {
-                    onEdit(
-                        initialBudget.copy(
-                            name = nameTextFieldValue.text.trim(),
-                            amount = amount,
-                            weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled },
-                            categoryIdsSerialized = Budget.serialize(categoryIds),
-                            accountIdsSerialized = Budget.serialize(accountIds)
-                        )
-                    )
+                    onEdit(formData.toUpdatedBudget(initialBudget))
                 } else {
-                    onCreate(
-                        CreateBudgetData(
-                            name = nameTextFieldValue.text.trim(),
-                            amount = amount,
-                            weeklyAmount = weeklyAmount.takeIf { weeklyAmountEnabled },
-                            categoryIdsSerialized = Budget.serialize(categoryIds),
-                            accountIdsSerialized = Budget.serialize(accountIds)
-                        )
-                    )
+                    onCreate(formData.toCreateBudgetData())
                 }
 
                 dismiss()
@@ -183,6 +200,16 @@ fun BoxWithConstraintsScope.BudgetModal(
             budgetCategoryIds = categoryIds,
             onSetBudgetCategoryIds = {
                 categoryIds = it
+            }
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        AccountsRow(
+            accounts = modal?.accounts ?: emptyList(),
+            budgetAccountIds = accountIds,
+            onSetBudgetAccountIds = {
+                accountIds = it
             }
         )
 
@@ -265,6 +292,61 @@ fun BoxWithConstraintsScope.BudgetModal(
     }
 }
 
+internal fun toggleBudgetFilterId(
+    selectedIds: List<UUID>,
+    id: UUID
+): List<UUID> {
+    return if (id in selectedIds) {
+        selectedIds.filterNot { it == id }
+    } else {
+        selectedIds + id
+    }
+}
+
+@Composable
+@Suppress("MultipleEmitters", "UnstableCollections")
+private fun AccountsRow(
+    accounts: List<Account>,
+    budgetAccountIds: List<UUID>,
+    onSetBudgetAccountIds: (List<UUID>) -> Unit,
+) {
+    Text(
+        modifier = Modifier.padding(start = 32.dp),
+        text = stringResource(R.string.accounts),
+        style = UI.typo.b1.style(
+            fontWeight = FontWeight.Medium,
+            color = UI.colors.pureInverse
+        )
+    )
+
+    Spacer(Modifier.height(16.dp))
+
+    LazyRow(
+        modifier = Modifier.testTag("budget_accounts_row")
+    ) {
+        item {
+            Spacer(Modifier.width(24.dp))
+        }
+
+        items(items = accounts) { account ->
+            ListItem(
+                icon = account.icon,
+                defaultIcon = R.drawable.ic_custom_account_s,
+                text = account.name,
+                selectedColor = account.color.toComposeColor().takeIf {
+                    budgetAccountIds.contains(account.id)
+                }
+            ) {
+                onSetBudgetAccountIds(toggleBudgetFilterId(budgetAccountIds, account.id))
+            }
+        }
+
+        item {
+            Spacer(Modifier.width(24.dp))
+        }
+    }
+}
+
 @Composable
 private fun CategoriesRow(
     categories: List<Category>,
@@ -299,13 +381,7 @@ private fun CategoriesRow(
                     budgetCategoryIds.contains(category.id.value)
                 }
             ) { selected ->
-                if (selected) {
-                    // remove category
-                    onSetBudgetCategoryIds(budgetCategoryIds.filter { it != category.id.value })
-                } else {
-                    // add category
-                    onSetBudgetCategoryIds(budgetCategoryIds.plus(category.id.value))
-                }
+                onSetBudgetCategoryIds(toggleBudgetFilterId(budgetCategoryIds, category.id.value))
             }
         }
 

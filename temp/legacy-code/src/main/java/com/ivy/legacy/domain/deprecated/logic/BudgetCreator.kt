@@ -17,9 +17,15 @@ class BudgetCreator @Inject constructor(
         onRefreshUI: suspend (Budget) -> Unit
     ) {
         val name = data.name
-        if (name.isBlank()) return
-        if (!data.amount.isFinite() || data.amount <= 0.0) return
-        if (!Budget.isValidWeeklyAmount(data.amount, data.weeklyAmount)) return
+        val valid = when {
+            name.isBlank() -> false
+            !data.amount.isFinite() -> false
+            data.amount <= 0.0 -> false
+            else -> Budget.isValidWeeklyAmount(data.amount, data.weeklyAmount)
+        }
+        if (!valid) {
+            return
+        }
 
         try {
             val newBudget = ioThread {

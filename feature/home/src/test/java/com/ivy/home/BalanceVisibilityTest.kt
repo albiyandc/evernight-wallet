@@ -6,12 +6,18 @@ import org.junit.Test
 class BalanceVisibilityTest {
     @Test
     fun `persisted hidden preference is applied before the first frame`() {
-        BalanceVisibilityState(persistedHidden = true).isHidden shouldBe true
+        BalanceVisibilityState(
+            persistedHidden = true,
+            temporarilyRevealed = false,
+        ).isHidden shouldBe true
     }
 
     @Test
     fun `settings changes update the living dashboard state`() {
-        val state = BalanceVisibilityState(persistedHidden = true)
+        val state = BalanceVisibilityState(
+            persistedHidden = true,
+            temporarilyRevealed = false,
+        )
 
         state.onPreferenceChanged(false).isHidden shouldBe false
         state.onPreferenceChanged(true).isHidden shouldBe true
@@ -19,7 +25,10 @@ class BalanceVisibilityTest {
 
     @Test
     fun `temporary reveal does not change the persisted preference`() {
-        val state = BalanceVisibilityState(persistedHidden = true)
+        val state = BalanceVisibilityState(
+            persistedHidden = true,
+            temporarilyRevealed = false,
+        )
 
         val revealed = state.revealTemporarily()
         revealed.isHidden shouldBe false
@@ -28,7 +37,10 @@ class BalanceVisibilityTest {
 
     @Test
     fun `new hidden preference wins over an active temporary reveal`() {
-        val state = BalanceVisibilityState(persistedHidden = true)
+        val state = BalanceVisibilityState(
+            persistedHidden = true,
+            temporarilyRevealed = false,
+        )
             .revealTemporarily()
 
         state.onPreferenceChanged(true).isHidden shouldBe true
@@ -36,7 +48,10 @@ class BalanceVisibilityTest {
 
     @Test
     fun `new visible preference stays visible after an active temporary reveal`() {
-        val state = BalanceVisibilityState(persistedHidden = true)
+        val state = BalanceVisibilityState(
+            persistedHidden = true,
+            temporarilyRevealed = false,
+        )
             .revealTemporarily()
 
         state.onPreferenceChanged(false).isHidden shouldBe false

@@ -7,6 +7,8 @@ import com.ivy.data.DeleteOperation
 import com.ivy.data.model.sync.Identifiable
 import com.ivy.data.model.sync.UniqueId
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 class RepositoryMemoFactory @Inject constructor(
@@ -32,6 +34,7 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
 ) {
 
     private val _memo = mutableMapOf<TID, T>()
+    private val memoMutex = Mutex()
     val items: Map<TID, T> = _memo
     var findAllMemoized = false
         private set
@@ -40,13 +43,15 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         findAllOperation: suspend () -> List<T>,
         sortMemo: Collection<T>.() -> List<T>,
     ): List<T> {
-        return if (findAllMemoized) {
-            sortMemo(_memo.values)
-        } else {
-            withContext(dispatchers.io) {
-                findAllOperation().also {
-                    memoize(it)
-                    findAllMemoized = true
+        return withContext(dispatchers.io) {
+            memoMutex.withLock {
+                if (findAllMemoized) {
+                    sortMemo(_memo.values)
+                } else {
+                    findAllOperation().also {
+                        memoize(it)
+                        findAllMemoized = true
+                    }
                 }
             }
         }
@@ -56,8 +61,10 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         id: TID,
         findByIdOperation: suspend (TID) -> T?
     ): T? {
-        return items[id] ?: withContext(dispatchers.io) {
-            findByIdOperation(id)?.also(::memoize)
+        return withContext(dispatchers.io) {
+            memoMutex.withLock {
+                items[id] ?: findByIdOperation(id)?.also(::memoize)
+            }
         }
     }
 
@@ -71,8 +78,10 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         writeOperation: suspend (T) -> Unit,
     ) {
         withContext(dispatchers.io) {
-            writeOperation(value)
-            memoize(value)
+            memoMutex.withLock {
+                writeOperation(value)
+                memoize(value)
+            }
             dataObserver.post(getDataWriteSaveEvent(listOf(value)))
         }
     }
@@ -82,8 +91,10 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         writeOperation: suspend (List<T>) -> Unit,
     ) {
         withContext(dispatchers.io) {
-            writeOperation(values)
-            memoize(values)
+            memoMutex.withLock {
+                writeOperation(values)
+                memoize(values)
+            }
             dataObserver.post(getDataWriteSaveEvent(values))
         }
     }
@@ -93,8 +104,10 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         deleteByIdOperation: suspend (TID) -> Unit,
     ) {
         withContext(dispatchers.io) {
-            _memo.remove(id)
-            deleteByIdOperation(id)
+            memoMutex.withLock {
+                _memo.remove(id)
+                deleteByIdOperation(id)
+            }
             dataObserver.post(
                 getDataWriteDeleteEvent(DeleteOperation.Just(listOf(id)))
             )
@@ -105,9 +118,35 @@ class RepositoryMemo<T : Identifiable<TID>, TID : UniqueId> internal constructor
         deleteAllOperation: suspend () -> Unit,
     ) {
         withContext(dispatchers.io) {
-            _memo.clear()
-            deleteAllOperation()
+            memoMutex.withLock {
+                _memo.clear()
+                findAllMemoized = false
+                deleteAllOperation()
+            }
             dataObserver.post(getDataWriteDeleteEvent(DeleteOperation.All))
+        }
+    }
+
+    /** Clears cached values after an operation that writes through a DAO. */
+    suspend fun invalidate() {
+        withContext(dispatchers.io) {
+            memoMutex.withLock {
+                _memo.clear()
+                findAllMemoized = false
+            }
+        }
+    }
+
+    /** Runs a read against the memo only when a complete memoized snapshot exists. */
+    suspend fun <R> ifMemoized(block: Collection<T>.() -> R): R? {
+        return withContext(dispatchers.io) {
+            memoMutex.withLock {
+                if (findAllMemoized) {
+                    block(_memo.values)
+                } else {
+                    null
+                }
+            }
         }
     }
 

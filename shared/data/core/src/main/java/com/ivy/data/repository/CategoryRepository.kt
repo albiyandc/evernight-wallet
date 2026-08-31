@@ -42,12 +42,10 @@ class CategoryRepository @Inject constructor(
         }
     )
 
-    suspend fun findMaxOrderNum(): Double = if (memo.findAllMemoized) {
-        memo.items.maxOfOrNull { (_, acc) -> acc.orderNum } ?: 0.0
-    } else {
-        withContext(dispatchersProvider.io) {
-            categoryDao.findMaxOrderNum() ?: 0.0
-        }
+    suspend fun findMaxOrderNum(): Double = memo.ifMemoized {
+        maxOfOrNull(Category::orderNum) ?: 0.0
+    } ?: withContext(dispatchersProvider.io) {
+        categoryDao.findMaxOrderNum() ?: 0.0
     }
 
     suspend fun save(value: Category): Unit = memo.save(
@@ -71,4 +69,6 @@ class CategoryRepository @Inject constructor(
     }
 
     suspend fun deleteAll(): Unit = memo.deleteAll(writeCategoryDao::deleteAll)
+
+    suspend fun invalidateCache() = memo.invalidate()
 }

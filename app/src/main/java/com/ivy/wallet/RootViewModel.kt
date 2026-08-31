@@ -57,6 +57,10 @@ class RootViewModel @Inject constructor(
     val appLocked = _appLocked.readOnly()
 
     fun start(systemDarkMode: Boolean, intent: Intent) {
+        // RootActivity treats null as startup/readiness. Re-entering startup must hide the
+        // previous screen until the theme for this launch has been applied.
+        _appLocked.value = null
+
         viewModelScope.launch {
             TestIdlingResource.increment()
 
@@ -66,17 +70,9 @@ class RootViewModel @Inject constructor(
                 ivyContext.switchTheme(theme)
 
                 ivyContext.initStartDayOfMonthInMemory(sharedPrefs = sharedPrefs)
-            }
-
-            TestIdlingResource.decrement()
-        }
-
-        viewModelScope.launch {
-            TestIdlingResource.increment()
-
-            ioThread {
                 appLockEnabled = sharedPrefs.getBoolean(SharedPrefs.APP_LOCK_ENABLED, false)
-                // initial app locked state
+                // RootActivity treats null as startup/readiness. Publish the lock state only
+                // after the persisted theme is applied to prevent a light frame on startup.
                 _appLocked.value = appLockEnabled
 
                 if (isOnboardingCompleted()) {

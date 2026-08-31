@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import com.ivy.legacy.utils.rememberSwipeListenerState
 import com.ivy.legacy.utils.springBounce
 import com.ivy.legacy.utils.verticalSwipeListener
 import com.ivy.navigation.PieChartStatisticScreen
+import com.ivy.navigation.BudgetScreen
 import com.ivy.navigation.navigation
 import com.ivy.ui.R
 import com.ivy.wallet.ui.theme.Gradient
@@ -58,6 +60,7 @@ import com.ivy.wallet.ui.theme.Green
 import com.ivy.wallet.ui.theme.White
 import com.ivy.wallet.ui.theme.components.BalanceRow
 import com.ivy.wallet.ui.theme.components.BalanceRowMini
+import com.ivy.wallet.ui.theme.components.CircleButtonFilled
 import com.ivy.wallet.ui.theme.components.IvyIcon
 import com.ivy.wallet.ui.theme.components.IvyOutlinedButton
 import com.ivy.wallet.ui.theme.wallet.AmountCurrencyB1
@@ -77,6 +80,7 @@ internal fun HomeHeader(
     hideBalance: Boolean,
     onHiddenBalanceClick: () -> Unit,
     onSelectPreviousMonth: () -> Unit,
+    onOpenBudgets: () -> Unit,
 ) {
     Column {
         val percentExpanded by animateFloatAsState(
@@ -102,6 +106,7 @@ internal fun HomeHeader(
             onHiddenBalanceClick = onHiddenBalanceClick,
             onSelectNextMonth = onSelectNextMonth,
             onSelectPreviousMonth = onSelectPreviousMonth,
+            onOpenBudgets = onOpenBudgets,
         )
 
         Spacer(Modifier.height(16.dp))
@@ -128,6 +133,7 @@ private fun HeaderStickyRow(
     hideBalance: Boolean,
     onHiddenBalanceClick: () -> Unit,
     onSelectPreviousMonth: () -> Unit,
+    onOpenBudgets: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -206,9 +212,25 @@ private fun HeaderStickyRow(
 
         Spacer(Modifier.width(12.dp))
 
+        CircleButtonFilled(
+            modifier = Modifier
+                .size(40.dp)
+                .testTag("home_budget_shortcut"),
+            icon = R.drawable.home_more_menu_budgets,
+            contentDescription = stringResource(R.string.budgets),
+            backgroundColor = UI.colors.medium,
+            tint = UI.colors.pureInverse,
+        ) {
+            onOpenBudgets()
+        }
+
+        Spacer(Modifier.width(12.dp))
+
         Spacer(Modifier.width(40.dp)) // settings menu button spacer
     }
 }
+
+internal fun budgetShortcutDestination() = BudgetScreen
 
 @ExperimentalAnimationApi
 @Composable

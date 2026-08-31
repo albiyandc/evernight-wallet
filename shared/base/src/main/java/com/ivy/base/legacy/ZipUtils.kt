@@ -7,6 +7,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -15,12 +16,14 @@ private const val MODE_WRITE = "w"
 private const val MODE_READ = "r"
 
 fun zip(context: Context, zipFile: Uri, files: List<File>) {
-    context.contentResolver.openFileDescriptor(zipFile, MODE_WRITE).use { descriptor ->
-        descriptor?.fileDescriptor?.let {
-            ZipOutputStream(BufferedOutputStream(FileOutputStream(it))).use { outStream ->
-                zip(outStream, files)
-            }
-        }
+    val outputStream = context.contentResolver.openOutputStream(zipFile, MODE_WRITE)
+        ?: error("Unable to open backup output file: $zipFile")
+    zipToOutputStream(outputStream, files)
+}
+
+internal fun zipToOutputStream(outputStream: OutputStream, files: List<File>) {
+    ZipOutputStream(BufferedOutputStream(outputStream)).use { outStream ->
+        zip(outStream, files)
     }
 }
 

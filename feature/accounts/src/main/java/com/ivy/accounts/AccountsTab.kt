@@ -579,7 +579,7 @@ private fun PreviewAccountsTabCompactModeEnabled(theme: Theme = Theme.LIGHT) {
     }
 }
 
-private fun previewAssetBreakdown() = AccountsAssetBreakdown(
+private fun previewAssetBreakdown(): AccountsAssetBreakdown = AccountsAssetBreakdown(
     available = persistentListOf(
         AccountsAssetAmount(currency = "BGN", amount = 25.54),
         AccountsAssetAmount(currency = "EUR", amount = 100.0),

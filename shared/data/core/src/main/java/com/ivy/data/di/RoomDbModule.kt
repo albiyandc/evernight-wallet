@@ -1,6 +1,8 @@
 package com.ivy.data.di
 
 import android.content.Context
+import androidx.room.withTransaction
+import com.ivy.data.backup.BackupTransactionRunner
 import com.ivy.data.db.IvyRoomDatabase
 import com.ivy.data.db.dao.read.AccountDao
 import com.ivy.data.db.dao.read.BudgetDao
@@ -161,5 +163,13 @@ object RoomDbModule {
     @Provides
     fun provideWriteTagAssociationDao(db: IvyRoomDatabase): WriteTagAssociationDao {
         return db.writeTagAssociationDao
+    }
+
+    @Provides
+    @Singleton
+    fun provideBackupTransactionRunner(
+        db: IvyRoomDatabase,
+    ): BackupTransactionRunner = BackupTransactionRunner { block ->
+        db.withTransaction(block)
     }
 }

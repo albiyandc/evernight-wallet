@@ -9,6 +9,8 @@ import java.util.UUID
 data class Budget(
     val name: String,
     val amount: Double,
+    // Null means no weekly pacing target and is required for old backup JSON.
+    @Suppress("DataClassDefaultValues")
     val weeklyAmount: Double? = null,
 
     val categoryIdsSerialized: String?,

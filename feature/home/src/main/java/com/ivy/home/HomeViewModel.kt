@@ -132,7 +132,8 @@ class HomeViewModel @Inject constructor(
     mutableStateOf<ImmutableList<CustomerJourneyCardModel>>(persistentListOf())
     private var balanceVisibility by mutableStateOf(
         BalanceVisibilityState(
-            persistedHidden = sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false)
+            persistedHidden = sharedPrefs.getBoolean(SharedPrefs.HIDE_CURRENT_BALANCE, false),
+            temporarilyRevealed = false,
         )
     )
     private var hideIncome by mutableStateOf(false)

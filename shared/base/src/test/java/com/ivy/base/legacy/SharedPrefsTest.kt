@@ -36,7 +36,9 @@ class SharedPrefsTest {
             preferences.registerOnSharedPreferenceChangeListener(capture(listener))
         } just runs
         every {
-            preferences.unregisterOnSharedPreferenceChangeListener(any<SharedPreferences.OnSharedPreferenceChangeListener>())
+            preferences.unregisterOnSharedPreferenceChangeListener(
+                any<SharedPreferences.OnSharedPreferenceChangeListener>()
+            )
         } just runs
 
         sharedPrefs = SharedPrefs(context)

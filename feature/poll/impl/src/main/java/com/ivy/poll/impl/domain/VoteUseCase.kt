@@ -6,6 +6,8 @@ import com.ivy.poll.data.model.PollOptionId
 import javax.inject.Inject
 
 class VoteUseCase @Inject constructor() {
+  // The standalone fork keeps the public voting interface while disabling community voting.
+  @Suppress("UnusedParameter")
   suspend fun vote(
     poll: PollId,
     option: PollOptionId,

@@ -109,6 +109,7 @@ class EditTransactionViewModel @Inject constructor(
     private val dateTimePicker: DateTimePicker,
 ) : ComposeViewModel<EditTransactionViewState, EditTransactionViewEvent>() {
 
+    private var editorReady by mutableStateOf(false)
     private var transactionType by mutableStateOf(TransactionType.EXPENSE)
     private var initialTitle by mutableStateOf<String?>(null)
     private var titleSuggestions by mutableStateOf(persistentSetOf<String>())
@@ -148,6 +149,7 @@ class EditTransactionViewModel @Inject constructor(
 
     fun start(screen: EditTransactionScreen) {
         viewModelScope.launch {
+            editorReady = false
             editMode = screen.initialTransactionId != null
 
             baseUserCurrency = baseCurrency()
@@ -183,12 +185,14 @@ class EditTransactionViewModel @Inject constructor(
                 tagRepository.findByAssociatedId(AssociationId(loadedTransaction().id)).map(Tag::id)
                     .toImmutableList()
             display(loadedTransaction!!)
+            editorReady = true
         }
     }
 
     @Composable
     override fun uiState(): EditTransactionViewState {
         return EditTransactionViewState(
+            editorReady = editorReady,
             transactionType = getTransactionType(),
             initialTitle = getInitialTitle(),
             titleSuggestions = getTitleSuggestions(),

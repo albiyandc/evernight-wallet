@@ -134,6 +134,5 @@ class CustomerJourneyCardsProvider @Inject constructor(
         navigation.navigateTo(PieChartStatisticScreen(type = TransactionType.EXPENSE))
       }
     )
-
   }
 }

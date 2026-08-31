@@ -6,23 +6,21 @@ package com.ivy.home
  */
 internal data class BalanceVisibilityState(
     val persistedHidden: Boolean,
-    val temporarilyRevealed: Boolean = false,
+    val temporarilyRevealed: Boolean,
 ) {
     val isHidden: Boolean
         get() = persistedHidden && !temporarilyRevealed
-
-    fun onPreferenceChanged(hidden: Boolean): BalanceVisibilityState =
-        copy(
-            persistedHidden = hidden,
-            // A Settings change is authoritative over a previous one-shot
-            // reveal. This prevents a newly enabled privacy preference from
-            // leaving the balance visible until the reveal timer expires.
-            temporarilyRevealed = false
-        )
-
-    fun revealTemporarily(): BalanceVisibilityState =
-        copy(temporarilyRevealed = true)
-
-    fun onRevealExpired(): BalanceVisibilityState =
-        copy(temporarilyRevealed = false)
 }
+
+// A settings change is authoritative over a previous one-shot reveal.
+internal fun BalanceVisibilityState.onPreferenceChanged(hidden: Boolean): BalanceVisibilityState =
+    copy(
+        persistedHidden = hidden,
+        temporarilyRevealed = false
+    )
+
+internal fun BalanceVisibilityState.revealTemporarily(): BalanceVisibilityState =
+    copy(temporarilyRevealed = true)
+
+internal fun BalanceVisibilityState.onRevealExpired(): BalanceVisibilityState =
+    copy(temporarilyRevealed = false)

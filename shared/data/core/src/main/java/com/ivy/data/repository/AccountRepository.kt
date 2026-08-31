@@ -42,12 +42,10 @@ class AccountRepository @Inject constructor(
         sortMemo = { sortedBy(Account::orderNum) }
     )
 
-    suspend fun findMaxOrderNum(): Double = if (memo.findAllMemoized) {
-        memo.items.maxOfOrNull { (_, acc) -> acc.orderNum } ?: 0.0
-    } else {
-        withContext(dispatchersProvider.io) {
-            accountDao.findMaxOrderNum() ?: 0.0
-        }
+    suspend fun findMaxOrderNum(): Double = memo.ifMemoized {
+        maxOfOrNull(Account::orderNum) ?: 0.0
+    } ?: withContext(dispatchersProvider.io) {
+        accountDao.findMaxOrderNum() ?: 0.0
     }
 
     suspend fun save(value: Account): Unit = memo.save(value) {
@@ -69,4 +67,6 @@ class AccountRepository @Inject constructor(
     suspend fun deleteAll(): Unit = memo.deleteAll(
         deleteAllOperation = writeAccountDao::deleteAll
     )
+
+    suspend fun invalidateCache() = memo.invalidate()
 }

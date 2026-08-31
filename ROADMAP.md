@@ -1,6 +1,6 @@
 # Evernight Wallet Roadmap
 
-Terakhir diperbarui: 28 Agustus 2026
+Terakhir diperbarui: 29 Agustus 2026
 Baseline commit: `710733dbe4729a437d573cdfb8429c50e617ded1`  
 Lisensi: GPL-3.0
 
@@ -18,6 +18,10 @@ Lisensi: GPL-3.0
 - `0.6.0-beta` telah diimplementasikan dan auto-verified secara lokal. Budget
   bulanan tetap menjadi induk, dengan target mingguan opsional; tes manual dan
   eksekusi migration pada emulator/perangkat belum dilakukan.
+- `1.0.0` telah melewati tes manual putaran pertama. Filter akun budget, backup
+  0 byte, flash tema startup, dan jeda awal kalkulator sudah diperbaiki serta
+  auto-verified. Pengguna menerima versi ini untuk penggunaan pribadi; sisa
+  penyesuaian tampilan minor dapat masuk ke patch berikutnya.
 - Pemeriksaan statis, konfigurasi Gradle, `assembleDebug`, dan seluruh task
   `testDebugUnitTest` telah lulus menggunakan JBR 21 dan Android SDK API 34.
 
@@ -31,7 +35,7 @@ Lisensi: GPL-3.0
 | ✅ Selesai | `0.4.0-beta` | Fondasi pemisahan Uang Tersedia dan Tabungan/Dana Terkunci | Implementasi domain dan verifikasi otomatis selesai; telah dikomit pada branch sendiri, belum dipush | Sol Medium | Luna | Sol Medium |
 | Auto-verified | `0.5.0-beta` | Ringkasan Uang Tersedia, Tabungan/Dana Terkunci, dan Total Aset pada Accounts; Home tetap visual lama | Implementasi Accounts dan verifikasi penuh selesai; tes manual belum dilakukan | Sol Medium | Luna | Sol Medium |
 | Auto-verified | `0.6.0-beta` | Budget bulanan dengan target mingguan opsional | Implementasi dan verifikasi otomatis selesai; tes manual serta migration pada perangkat masih menunggu | Sol Medium | Luna | Sol Medium |
-| ⬜ Belum dimulai | `1.0.0` | Stabilisasi dan kesiapan penggunaan | APK release pribadi | Sol Medium | Luna | Sol Medium, pemeriksaan final |
+| ✅ Stabil | `1.0.0` | Stabilisasi dan kesiapan penggunaan; tanpa fitur baru | APK pribadi dengan perbaikan regresi, shortcut Budget, dan ikon bawaan repository | Sol Medium | Luna | Sol Medium, pemeriksaan final |
 
 ## Hasil Baseline `0.1.0-dev`
 
@@ -135,12 +139,23 @@ Catatan lokal: path repository saat ini mengandung spasi. Proses build berhasil 
 - Status handoff: review Sol dan verifikasi otomatis telah lulus; tes manual dan
   eksekusi migration `130 -> 131` pada emulator/perangkat belum dilakukan.
 
-### `1.0.0` — Stabil
+### `1.0.0` — Stabil untuk penggunaan pribadi
 
-- Build, pengujian, lint, dan pemeriksaan release yang disepakati lulus.
-- Migration database dan kompatibilitas backup telah diverifikasi.
+- Full unit test (399 test), Paparazzi, lint gate, detekt,
+  instrumentation build, dan `assembleDebug` telah lulus.
+- APK debug terverifikasi sebagai `versionName 1.0.0` dan `versionCode 211`.
+- Migration dan kompatibilitas backup tercakup oleh pengujian otomatis;
+  eksekusi migration serta import/export pada perangkat masih menunggu tes manual.
 - Signing release memakai key pribadi di luar repository.
 - Workflow release lama tetap nonaktif kecuali telah diaudit dan diganti dengan konfigurasi milik fork.
+- Tes manual putaran pertama menemukan filter akun budget, ekspor backup 0 byte,
+  flash tema startup, dan jeda awal kalkulator nominal. Semuanya sudah mendapat
+  perbaikan terarah dan tes regresi; kelancaran nyata tetap dipantau saat dipakai.
+- Shortcut Budget tersedia langsung dari Home tanpa merombak tampilan legacy.
+- Launcher memakai kembali ikon bawaan yang telah terlacak di repository; tidak
+  ada artwork eksternal yang dimasukkan ke source atau commit.
+- Status dinyatakan stabil untuk pemakaian pribadi pada 1 September 2026;
+  kekurangan tampilan minor tidak menghalangi fungsi utama.
 
 ## Aturan Tetap
 

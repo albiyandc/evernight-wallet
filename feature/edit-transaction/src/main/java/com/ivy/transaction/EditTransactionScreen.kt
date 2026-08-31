@@ -103,6 +103,7 @@ fun BoxWithConstraintsScope.EditTransactionScreen(screen: EditTransactionScreen)
 
     UI(
         screen = screen,
+        editorReady = uiState.editorReady,
         transactionType = uiState.transactionType,
         baseCurrency = uiState.currency,
         initialTitle = uiState.initialTitle,
@@ -192,6 +193,7 @@ fun BoxWithConstraintsScope.EditTransactionScreen(screen: EditTransactionScreen)
 @Composable
 private fun BoxWithConstraintsScope.UI(
     screen: EditTransactionScreen,
+    editorReady: Boolean,
     transactionType: TransactionType,
     baseCurrency: String,
     initialTitle: String?,
@@ -429,8 +431,13 @@ private fun BoxWithConstraintsScope.UI(
         Spacer(Modifier.height(600.dp)) // scroll hack
     }
 
-    onScreenStart {
-        if (screen.initialTransactionId == null) {
+    LaunchedEffect(screen.initialTransactionId, editorReady) {
+        if (
+            shouldAutoShowAmountModal(
+                isNewTransaction = screen.initialTransactionId == null,
+                editorReady = editorReady,
+            )
+        ) {
             amountModalShown = true
         }
     }
@@ -642,6 +649,11 @@ private fun BoxWithConstraintsScope.UI(
     )
 }
 
+internal fun shouldAutoShowAmountModal(
+    isNewTransaction: Boolean,
+    editorReady: Boolean,
+): Boolean = isNewTransaction && editorReady
+
 private fun shouldFocusCategory(
     category: Category?,
 ): Boolean = category == null
@@ -664,6 +676,7 @@ private fun BoxWithConstraintsScope.Preview(isDark: Boolean = false) {
     IvyPreview(isDark) {
         UI(
             screen = EditTransactionScreen(null, TransactionType.EXPENSE),
+            editorReady = true,
             initialTitle = "",
             titleSuggestions = persistentSetOf(),
             tags = persistentListOf(),

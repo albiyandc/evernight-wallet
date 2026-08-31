@@ -6,6 +6,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
+private const val DaysInIsoWeek = 7
+
 data class BudgetPeriodRange(
     val fromInclusive: Instant,
     val toExclusive: Instant,
@@ -15,15 +17,15 @@ data class BudgetPeriodRange(
             "Budget period must have a positive duration"
         }
     }
+}
 
-    fun contains(time: Instant): Boolean =
-        !time.isBefore(fromInclusive) && time.isBefore(toExclusive)
+fun BudgetPeriodRange.contains(time: Instant): Boolean =
+    !time.isBefore(fromInclusive) && time.isBefore(toExclusive)
 
-    fun intersect(other: BudgetPeriodRange): BudgetPeriodRange? {
-        val from = maxOf(fromInclusive, other.fromInclusive)
-        val to = minOf(toExclusive, other.toExclusive)
-        return if (from < to) BudgetPeriodRange(from, to) else null
-    }
+fun BudgetPeriodRange.intersect(other: BudgetPeriodRange): BudgetPeriodRange? {
+    val from = maxOf(fromInclusive, other.fromInclusive)
+    val to = minOf(toExclusive, other.toExclusive)
+    return if (from < to) BudgetPeriodRange(from, to) else null
 }
 
 object BudgetPeriodRanges {
@@ -32,7 +34,7 @@ object BudgetPeriodRanges {
         val monday = localDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         return BudgetPeriodRange(
             fromInclusive = monday.atStartOfDay(zoneId).toInstant(),
-            toExclusive = monday.plusDays(7).atStartOfDay(zoneId).toInstant(),
+            toExclusive = monday.plusDays(DaysInIsoWeek.toLong()).atStartOfDay(zoneId).toInstant(),
         )
     }
 
